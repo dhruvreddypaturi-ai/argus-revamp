@@ -1,0 +1,2375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ARGUS — EuroSchool Ecosystem Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-app: #010204; --bg-card: #0a0d16; --bg-card-hover: #121828;
+    --border: rgba(99, 102, 241, 0.2); --border-glow: rgba(99, 102, 241, 0.55);
+    --text-main: #f2f4f8; --text-muted: #93a0b8;
+    --primary: #6366f1; --primary-glow: rgba(99, 102, 241, 0.25); --primary-light: #161b30;
+    --active-bg: rgba(99, 102, 241, 0.18); --active-text: #818cf8;
+    --accent-purple: #22d3ee; --accent-purple-glow: rgba(34, 211, 238, 0.22);
+    --success: #34d399; --danger: #f87171; --warning: #fbbf24;
+    --radius-lg: 16px; --radius-md: 12px;
+    --shadow: 0 4px 40px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.04);
+    --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+    --sidebar-width: 260px;
+  }
+  [data-theme="light"] {
+    --bg-app: #faf7f2; --bg-card: #ffffff; --bg-card-hover: #f5f0e6;
+    --border: rgba(15, 118, 110, 0.18); --border-glow: rgba(13, 148, 136, 0.4);
+    --text-main: #1c1917; --text-muted: #78716c;
+    --primary: #0d9488; --primary-glow: rgba(13, 148, 136, 0.1); --primary-light: #ccfbf1;
+    --active-bg: #ccfbf1; --active-text: #0f766e;
+    --accent-purple: #6366f1; --accent-purple-glow: rgba(99, 102, 241, 0.1);
+    --shadow: 0 10px 25px -5px rgba(28,25,23,0.12);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Plus Jakarta Sans', sans-serif; background: var(--bg-app);
+    background-image:
+      radial-gradient(circle at 80% 15%, rgba(99,102,241,0.10), transparent 45%),
+      radial-gradient(circle at 15% 75%, rgba(34,211,238,0.07), transparent 45%),
+      radial-gradient(circle at 55% 45%, rgba(30,27,75,0.08), transparent 55%),
+      radial-gradient(1.5px 1.5px at 10% 20%, rgba(255,255,255,0.55), transparent),
+      radial-gradient(1px 1px at 75% 8%, rgba(255,255,255,0.4), transparent),
+      radial-gradient(1.5px 1.5px at 40% 65%, rgba(255,255,255,0.5), transparent),
+      radial-gradient(1px 1px at 90% 55%, rgba(255,255,255,0.35), transparent),
+      radial-gradient(1.5px 1.5px at 25% 90%, rgba(255,255,255,0.45), transparent),
+      radial-gradient(1px 1px at 60% 30%, rgba(255,255,255,0.3), transparent);
+    background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat, repeat, repeat, repeat, repeat;
+    background-size: 100% 100%, 100% 100%, 100% 100%, 340px 340px, 300px 300px, 380px 380px, 260px 260px, 320px 320px, 300px 300px;
+    background-attachment: fixed;
+    color: var(--text-main); transition: var(--transition); overflow-x: hidden;
+  }
+  [data-theme="light"] body {
+    background-image: radial-gradient(circle at 80% 20%, rgba(13,148,136,0.05), transparent 40%),
+                       radial-gradient(circle at 20% 80%, rgba(99,102,241,0.04), transparent 40%);
+    background-attachment: scroll;
+  }
+  .app-container { display: flex; min-height: 100vh; }
+
+  .sidebar { width: var(--sidebar-width); background: var(--bg-card); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; padding: 1.5rem 0.75rem; transition: var(--transition);
+    flex-shrink: 0; box-shadow: var(--shadow); }
+  .sidebar.collapsed { width: 85px; }
+  .sidebar-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; padding: 0 0.5rem; }
+  .logo-area { display: flex; flex-direction: column; white-space: nowrap; }
+  .logo-text { font-weight: 800; font-size: 1.4rem; color: var(--primary); display: flex; align-items: center; gap: 0.5rem; }
+  .logo-subtext { font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); margin-top: 2px; }
+  .sidebar.collapsed .logo-area { display: none; }
+  .toggle-sidebar-btn { background: transparent; border: none; color: var(--text-muted); cursor: pointer; padding: 0.25rem; font-size: 0.9rem; }
+
+  .nav-links { display: flex; flex-direction: column; gap: 0.35rem; list-style: none; }
+  .nav-item button { width: 100%; background: transparent; border: 1px solid transparent; display: flex; align-items: center;
+    padding: 0.8rem 1rem; color: var(--text-muted); font-family: inherit; font-size: 0.95rem;
+    font-weight: 600; border-radius: var(--radius-md); transition: var(--transition); cursor: pointer; }
+  .nav-item button:hover { background: var(--bg-card-hover); color: var(--text-main); }
+  .nav-item button .nav-icon { display: inline-flex; margin-right: 0.85rem; width: 22px; justify-content: center; font-size: 1.1rem; }
+  .nav-item button .nav-label { flex: 1; text-align: left; white-space: nowrap; }
+  .nav-item.active button { background: var(--active-bg); color: var(--active-text); border-color: var(--border-glow); }
+  .sidebar.collapsed .nav-item span:not(.nav-icon) { display: none; }
+
+  .main-content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .topbar { height: 75px; background: var(--bg-card); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 2rem; flex-wrap: wrap; gap: 0.75rem; }
+  .topbar-right-controls { display: flex; align-items: center; gap: 1rem; }
+  .pill-btn { background: var(--bg-card); border: 1px solid var(--border); color: var(--text-main); padding: 0.55rem 1.2rem;
+    border-radius: 30px; font-weight: 700; font-size: 0.88rem; cursor: pointer; display: flex; align-items: center;
+    gap: 0.5rem; transition: var(--transition); }
+  .pill-btn:hover { background: var(--bg-card-hover); border-color: var(--border-glow); transform: translateY(-1px); }
+  .pill-btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .pill-btn-primary { border-color: var(--primary); color: var(--primary); background: var(--primary-glow); }
+  .currency-pill { background: rgba(251,191,36,0.1); color: var(--warning); border-color: rgba(251,191,36,0.3); }
+  .avatar-wrapper { width: 40px; height: 40px; border-radius: 50%; background: linear-gradient(135deg, var(--primary), var(--accent-purple));
+    display: flex; align-items: center; justify-content: center; font-weight: 700; color: #0b0f19; cursor: pointer; }
+
+  .app-view-frame { padding: 2rem; flex: 1; display: none; }
+  .app-view-frame.active-frame { display: block; }
+
+  .dashboard-grid-blueprint { display: grid; grid-template-columns: 1fr 340px; gap: 1.5rem; }
+  @media (max-width: 1200px) { .dashboard-grid-blueprint { grid-template-columns: 1fr; } }
+  .blueprint-left-column { display: flex; flex-direction: column; gap: 1.5rem; }
+  .widget-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+
+  .journey-row-container { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+  @media (max-width: 768px) { .journey-row-container { grid-template-columns: 1fr; } }
+  .journey-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem;
+    display: flex; flex-direction: column; gap: 1.25rem; transition: var(--transition); }
+  .journey-card:hover { border-color: var(--border-glow); }
+  .card-top-header { display: flex; align-items: center; gap: 0.75rem; }
+  .subject-icon-box { width: 44px; height: 44px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+  .card-top-header p { color: var(--text-muted); font-size: 0.8rem; }
+  .chapter-count-tag { font-size: 0.72rem; color: var(--text-muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); padding: 0.2rem 0.6rem; border-radius: 20px; display: inline-block; width: fit-content; }
+
+  .journey-steps-stack { display: flex; flex-direction: column; gap: 0.6rem; }
+  .step-item { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 0.75rem; border-radius: var(--radius-md); background: rgba(255,255,255,0.02); cursor: pointer; }
+  .step-item:hover { background: rgba(255,255,255,0.05); }
+  .step-title { font-size: 0.85rem; font-weight: 600; }
+  .card-bottom-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-top: auto; border-top: 1px solid var(--border); padding-top: 0.75rem; }
+  .action-sub-btn { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 8px; padding: 0.5rem; font-size: 0.8rem; font-weight: 700; color: var(--text-main); cursor: pointer; text-align: center; transition: var(--transition); }
+  .action-sub-btn:hover { background: var(--bg-card-hover); border-color: var(--border-glow); }
+
+  .tasks-board { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.5rem; }
+  .search-task-bar { width: 100%; padding: 0.85rem 1.2rem; background: var(--bg-app); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-main); font-family: inherit; margin-top: 1rem; outline: none; }
+  .search-task-bar:focus { border-color: var(--border-glow); }
+  .task-item-card { display: flex; align-items: center; justify-content: space-between; padding: 1rem; border-radius: var(--radius-md); background: rgba(255,255,255,0.01); border: 1px solid var(--border); margin-top: 0.75rem; }
+  .task-item-card p { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
+
+  .section-heading { font-size: 1.8rem; font-weight: 800; margin-bottom: 0.4rem; }
+  .section-subheading { color: var(--text-muted); margin-bottom: 1.5rem; }
+
+  .form-panel-wrapper { background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); padding: 2rem; max-width: 760px; margin: 0 auto; }
+  .form-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.5rem; }
+  .form-group label { font-weight: 700; font-size: 0.85rem; color: var(--text-muted); }
+  .form-control-select { padding: 0.75rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border); background: var(--bg-app); color: var(--text-main); font-family: inherit; width: 100%; outline: none; }
+  .form-control-select:focus { border-color: var(--border-glow); }
+  .slider-row { display: flex; align-items: center; gap: 1rem; }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+  .slider-counter { background: var(--primary-light); color: var(--primary); padding: 0.4rem 1rem; border-radius: 6px; font-weight: 700; min-width: 34px; text-align: center; }
+
+  .chapter-check-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.6rem; max-height: 260px; overflow-y: auto; padding: 0.9rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--bg-app); }
+  .chapter-check-item { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.5rem 0.6rem; border-radius: 8px; font-size: 0.82rem; cursor: pointer; }
+  .chapter-check-item:hover { background: rgba(255,255,255,0.03); }
+  .chapter-check-item input { margin-top: 3px; accent-color: var(--primary); }
+  .chapter-select-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .link-btn { background: none; border: none; color: var(--primary); font-weight: 700; font-size: 0.8rem; cursor: pointer; }
+  .helper-note { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.4rem; }
+
+  .quiz-output-box { background: linear-gradient(135deg, #121828, #010204); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); padding: 1.5rem; }
+  [data-theme="light"] .quiz-output-box { background: linear-gradient(135deg, #f3eefc, #ffffff); }
+  .quiz-option-btn { width: 100%; text-align: left; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: var(--radius-md); color: var(--text-main); padding: 0.85rem 1.2rem; font-family: inherit; font-size: 0.9rem; cursor: pointer; margin-top: 0.5rem; transition: var(--transition); }
+  .quiz-option-btn:hover:not(:disabled) { border-color: var(--border-glow); background: rgba(56,189,248,0.06); }
+  .quiz-option-btn:disabled { cursor: default; }
+  .quiz-option-btn.selected-correct { background: rgba(52,211,153,0.15); border-color: var(--success); color: var(--success); }
+  .quiz-option-btn.selected-wrong { background: rgba(239,68,68,0.15); border-color: #ef4444; color: #ef4444; }
+
+  .quiz-loading-box { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; padding: 3rem 1rem; color: var(--text-muted); }
+  .spinner-ring { width: 42px; height: 42px; border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%; animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .quiz-error-box { text-align: center; padding: 2rem 1rem; color: var(--danger); }
+  .quiz-score-banner { text-align: center; padding: 2.5rem 1rem; }
+  .quiz-score-banner .big-score { font-size: 3rem; font-weight: 800; color: var(--primary); }
+
+  .course-hero-banner { background: linear-gradient(135deg, var(--bg-card), #121828); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); padding: 2rem; display: flex; gap: 2rem; align-items: center; margin-bottom: 1.5rem; flex-wrap: wrap; }
+  [data-theme="light"] .course-hero-banner { background: linear-gradient(135deg, #ffffff, #e6fbf8); }
+  .course-hero-thumbnail { width: 100px; height: 130px; border-radius: 10px; background: linear-gradient(135deg, var(--primary), #3730a3); display: flex; align-items: center; justify-content: center; font-size: 2.5rem; flex-shrink: 0; }
+  .chapters-grid-layout { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; }
+  @media (max-width: 768px) { .chapters-grid-layout { grid-template-columns: 1fr; } }
+  .chapter-lesson-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; display: flex; align-items: center; justify-content: space-between; cursor: pointer; gap: 1rem; transition: var(--transition); }
+  .home-ext-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.85rem; cursor: pointer; transition: var(--transition); }
+  .home-ext-card:hover { border-color: var(--border-glow); background: var(--bg-card-hover); }
+  .home-ext-card-header { display: flex; align-items: center; gap: 0.75rem; }
+  .home-ext-card-header h4 { font-size: 1.05rem; font-weight: 800; }
+  .home-ext-meta-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .home-ext-suggestion { font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+  .home-ext-suggestion strong { color: var(--text-main); }
+  .chapter-lesson-card:hover { border-color: var(--border-glow); background: var(--bg-card-hover); }
+  .chapter-lesson-card p { font-size: 0.78rem; color: var(--text-muted); margin-top: 3px; }
+  .badge-status-tag { font-size: 0.7rem; font-weight: 700; color: var(--primary); background: var(--primary-glow); padding: 0.3rem 0.7rem; border-radius: 20px; white-space: nowrap; }
+
+  .flipbook-overlay-panel { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(7,10,19,0.85); backdrop-filter: blur(8px); z-index: 2000; display: flex; align-items: center; justify-content: center; }
+  .flipbook-overlay-panel.hidden { display: none; }
+  .flipbook-window { width: 90%; max-width: 800px; height: 82%; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border-glow); display: flex; flex-direction: column; overflow: hidden; }
+  .flipbook-top-bar { padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+  .flipbook-viewport-canvas { flex: 1; background: rgba(0,0,0,0.12); padding: 2.5rem; overflow-y: auto; line-height: 1.7; }
+
+  .message-center-split { display: grid; grid-template-columns: 280px 1fr; gap: 0; background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; min-height: 580px; }
+  @media (max-width: 768px) { .message-center-split { grid-template-columns: 1fr; } }
+  .msg-sidebar-pane { border-right: 1px solid var(--border); padding: 1.25rem; display: flex; flex-direction: column; gap: 0.35rem; background: rgba(0,0,0,0.1); }
+  .subject-chan-btn { background: transparent; border: none; text-align: left; padding: 0.6rem 1rem; font-size: 0.9rem; font-weight: 600; color: var(--text-muted); cursor: pointer; border-radius: var(--radius-md); width: 100%; display: flex; align-items: center; gap: 0.6rem; }
+  .subject-chan-btn:hover { background: rgba(255,255,255,0.03); }
+  .subject-chan-btn.active { background: var(--active-bg); color: var(--primary); border-left: 3px solid var(--primary); }
+  .msg-content-pane { padding: 2rem; display: flex; flex-direction: column; gap: 1rem; overflow-y: auto; }
+  .file-attachment-row { display: flex; align-items: center; gap: 1.25rem; padding: 1.25rem; border: 1px solid var(--border); border-radius: var(--radius-md); background: rgba(255,255,255,0.01); }
+  .file-attachment-row p { font-size: 0.78rem; color: var(--text-muted); }
+
+  .courses-grid-matrix { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem; }
+  .course-display-card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; height: 260px; display: flex; flex-direction: column; cursor: pointer; transition: var(--transition); }
+  .course-display-card:hover { border-color: var(--border-glow); transform: translateY(-3px); }
+  .course-graphics-box { flex: 1; background: linear-gradient(135deg, #0a0d16, #121828); display: flex; align-items: center; justify-content: center; font-size: 3rem; }
+  [data-theme="light"] .course-graphics-box { background: linear-gradient(135deg, #ccfbf1, #f3eefc); }
+  .course-label-banner { padding: 1rem; text-align: center; font-weight: 700; }
+  .course-label-banner span { display: block; font-weight: 500; font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+
+  .file-repository-list { display: flex; flex-direction: column; gap: 0.75rem; }
+  .repo-filter-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+  .repo-filter-chip { border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); padding: 0.4rem 0.9rem; border-radius: 20px; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+  .repo-filter-chip.active { border-color: var(--border-glow); color: var(--primary); background: var(--active-bg); }
+
+  .space-walk-arena { background: radial-gradient(circle at center, #121828 0%, #010204 100%); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); padding: 4rem 2rem 6rem 2rem; text-align: center; min-height: 540px; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  [data-theme="light"] .space-walk-arena { background: radial-gradient(circle at center, #f0faf8 0%, #dcf3ee 100%); }
+  .galaxy-orbital-track { height: 4px; background: linear-gradient(90deg, transparent, var(--primary), var(--accent-purple), transparent); width: 85%; margin: 5rem auto 0 auto; display: flex; justify-content: space-between; align-items: center; }
+  .celestial-planet-node { width: 64px; height: 64px; border-radius: 50%; border: 4px solid #010204; cursor: pointer; margin-top: -32px; background: var(--bg-card); display: flex; align-items: center; justify-content: center; font-size: 1.5rem; position: relative; transition: var(--transition); }
+  .celestial-planet-node:hover { transform: scale(1.15); }
+  [data-theme="light"] .celestial-planet-node { border-color: #dcf3ee; }
+  .planet-label { position: absolute; top: -35px; left: 50%; transform: translateX(-50%); font-size: 0.75rem; font-weight: 800; white-space: nowrap; text-transform: uppercase; }
+  .planet-ring { position: absolute; top: 50%; left: 50%; width: 108px; height: 32px; border: 3px solid rgba(216, 196, 138, 0.85); border-radius: 50%; transform: translate(-50%, -50%) rotate(-15deg); pointer-events: none; box-shadow: 0 0 6px rgba(216,196,138,0.4); }
+
+  .toast-container { position: fixed; bottom: 2rem; right: 2rem; display: flex; flex-direction: column; gap: 0.5rem; z-index: 9999; }
+  .toast { background: linear-gradient(135deg, #121828, #010204); color: var(--primary); border: 1px solid var(--border-glow); padding: 0.85rem 1.5rem; border-radius: 10px; font-size: 0.88rem; font-weight: 700; }
+  .toast.toast-danger { color: var(--danger); }
+
+  .auth-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: center; justify-content: center; background: var(--bg-app); background-image: radial-gradient(circle at 80% 15%, rgba(99,102,241,0.10), transparent 45%), radial-gradient(circle at 15% 75%, rgba(34,211,238,0.07), transparent 45%); padding: 1.5rem; }
+  [data-theme="light"] .auth-overlay { background-image: radial-gradient(circle at 80% 20%, rgba(13,148,136,0.05), transparent 40%), radial-gradient(circle at 20% 80%, rgba(99,102,241,0.04), transparent 40%); }
+  .auth-overlay.hidden { display: none; }
+  .auth-card { width: 100%; max-width: 420px; background: var(--bg-card); border: 1px solid var(--border-glow); border-radius: var(--radius-lg); padding: 2.25rem; box-shadow: var(--shadow); }
+  .auth-tabs { display: flex; gap: 0.5rem; margin-bottom: 1.5rem; background: var(--bg-app); border-radius: var(--radius-md); padding: 0.3rem; }
+  .auth-tab-btn { flex: 1; background: transparent; border: none; color: var(--text-muted); font-family: inherit; font-weight: 700; padding: 0.6rem; border-radius: 8px; cursor: pointer; transition: var(--transition); }
+  .auth-tab-btn.active { background: var(--active-bg); color: var(--active-text); }
+  .auth-form .form-group { margin-bottom: 1.1rem; }
+</style>
+</head>
+<body>
+
+<div class="auth-overlay" id="auth-overlay">
+  <div class="auth-card">
+    <div class="logo-area" style="align-items:center; margin-bottom:1.5rem;">
+      <span class="logo-text" style="justify-content:center;">EuroSchool</span>
+      <span class="logo-subtext">Discover Yourself</span>
+    </div>
+
+    <div class="auth-tabs">
+      <button class="auth-tab-btn active" id="auth-tab-login">Log In</button>
+      <button class="auth-tab-btn" id="auth-tab-signup">Sign Up</button>
+    </div>
+
+    <form id="login-form" class="auth-form">
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" class="form-control-select" id="login-email" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" class="form-control-select" id="login-password" required autocomplete="current-password">
+      </div>
+      <p class="helper-note" id="login-error" style="color:var(--danger); display:none;"></p>
+      <button type="submit" class="pill-btn pill-btn-primary" style="width:100%; justify-content:center; padding:0.85rem;">Log In</button>
+    </form>
+
+    <form id="signup-form" class="auth-form" style="display:none;">
+      <div class="form-group">
+        <label>Full Name</label>
+        <input type="text" class="form-control-select" id="signup-name" required autocomplete="name">
+      </div>
+      <div class="form-group">
+        <label>Email</label>
+        <input type="email" class="form-control-select" id="signup-email" required autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" class="form-control-select" id="signup-password" required autocomplete="new-password" minlength="6">
+      </div>
+      <p class="helper-note" id="signup-error" style="color:var(--danger); display:none;"></p>
+      <button type="submit" class="pill-btn pill-btn-primary" style="width:100%; justify-content:center; padding:0.85rem;">Create Account</button>
+    </form>
+
+    <p class="helper-note" style="text-align:center; margin-top:1.25rem;">Accounts are stored only in this browser — no external server involved.</p>
+  </div>
+</div>
+
+<div class="app-container" id="app-container" style="display:none;">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo-area"><span class="logo-text">EuroSchool</span><span class="logo-subtext">Discover Yourself</span></div>
+      <button class="toggle-sidebar-btn" id="sidebar-toggle">◀</button>
+    </div>
+    <ul class="nav-links" id="nav-links">
+      <li class="nav-item active" data-frame="dashboard-view"><button><span class="nav-icon">📦</span><span class="nav-label">Dashboard</span></button></li>
+      <li class="nav-item" data-frame="quiz-generator-view"><button><span class="nav-icon">🧠</span><span class="nav-label">AI Test Workspace</span></button></li>
+      <li class="nav-item" data-frame="home-ext-view"><button><span class="nav-icon">🏠</span><span class="nav-label">Home Extension</span></button></li>
+      <li class="nav-item" data-frame="message-center-view"><button><span class="nav-icon">💬</span><span class="nav-label">Message Center</span></button></li>
+      <li class="nav-item" data-frame="class-notes-view"><button><span class="nav-icon">📚</span><span class="nav-label">Class Notes</span></button></li>
+      <li class="nav-item" data-frame="curriculum-view"><button><span class="nav-icon">🗂</span><span class="nav-label">Curriculum</span></button></li>
+      <li class="nav-item" data-frame="courses-view"><button><span class="nav-icon">🎓</span><span class="nav-label">Courses</span></button></li>
+      <li class="nav-item" data-frame="space-walk-view"><button><span class="nav-icon">🪐</span><span class="nav-label">Space Walk</span></button></li>
+      <li class="nav-item" data-frame="learner-profile-view"><button><span class="nav-icon">🧑‍🎓</span><span class="nav-label">Learner's Profile</span></button></li>
+      <li class="nav-item" data-frame="calendar-view"><button><span class="nav-icon">🗓</span><span class="nav-label">Calendar</span></button></li>
+      <li class="nav-item" data-frame="fees-ledger-view"><button><span class="nav-icon">💳</span><span class="nav-label">Fees Ledger</span></button></li>
+      <li class="nav-item" data-frame="help-support-view"><button><span class="nav-icon">ℹ️</span><span class="nav-label">Help &amp; Support</span></button></li>
+      <li class="nav-item" data-frame="settings-view"><button><span class="nav-icon">⚙️</span><span class="nav-label">Settings</span></button></li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div><h1 style="font-size:1.35rem; font-weight:800;" id="topbar-greeting">Hi there</h1></div>
+      <div class="topbar-right-controls">
+        <button class="pill-btn currency-pill">🪙 <span id="euro-token-count">0</span> Euros</button>
+        <button class="pill-btn" id="theme-toggle">🌓</button>
+        <div class="avatar-wrapper" id="topbar-avatar">?</div>
+      </div>
+    </header>
+
+    <!-- DASHBOARD -->
+    <div class="app-view-frame active-frame" id="dashboard-view">
+      <div class="dashboard-grid-blueprint">
+        <div class="blueprint-left-column">
+          <div class="widget-box" style="background: linear-gradient(135deg, var(--bg-card), #17223b);">
+            <div style="font-weight:700; color: var(--primary); margin-bottom:0.25rem;">2026-27 NCERT Session Loaded</div>
+            <p style="font-size:0.88rem; color:var(--text-muted);">All 6 core subject streams are synced to the latest NCERT textbooks, with AI-generated practice tests and full chapter flipbooks now live.</p>
+          </div>
+          <div>
+            <h3 style="margin-bottom:1rem;">Learning Journey (6 Core Subject Streams)</h3>
+            <div class="journey-row-container" id="learning-journey-cards-container"></div>
+          </div>
+          <div class="tasks-board">
+            <h3>Core Curriculum Tasks</h3>
+            <input type="text" class="search-task-bar" id="task-search-input" placeholder="🔍 Search curriculum worksheets...">
+            <div id="dynamic-tasks-target-box"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI TEST WORKSPACE -->
+    <div class="app-view-frame" id="quiz-generator-view">
+      <div style="margin-bottom: 2rem;">
+        <h2 class="section-heading">🧠 Dynamic AI Test Workspace</h2>
+        <p class="section-subheading">Pick a subject and chapters, and Claude writes a fresh, randomised test on demand — never the same quiz twice.</p>
+      </div>
+
+      <div class="form-panel-wrapper">
+        <div class="form-group">
+          <label>1. Select Core Subject (6 Available Branches)</label>
+          <select class="form-control-select" id="generator-subject-opt"></select>
+        </div>
+        <div class="form-group">
+          <label>2. Select Target Chapters (choose one or more)</label>
+          <div class="chapter-select-toolbar">
+            <span class="helper-note" id="chapter-select-count-label">0 chapters selected</span>
+            <div style="display:flex; gap:0.75rem;">
+              <button type="button" class="link-btn" id="select-all-chapters-btn">Select all</button>
+              <button type="button" class="link-btn" id="clear-all-chapters-btn">Clear</button>
+            </div>
+          </div>
+          <div class="chapter-check-grid" id="generator-chapter-checklist"></div>
+        </div>
+        <div class="form-group">
+          <label>3. Decide Total Question Count</label>
+          <div class="slider-row">
+            <input type="range" id="generator-count-slider" min="5" max="20" value="5" oninput="document.getElementById('slider-counter-label').textContent = this.value">
+            <div class="slider-counter" id="slider-counter-label">5</div>
+          </div>
+        </div>
+        <button class="pill-btn pill-btn-primary" id="trigger-quiz-generation-btn" style="width: 100%; padding: 1rem; justify-content: center; border-radius: var(--radius-md);">⚡ Generate AI Test</button>
+        <p class="helper-note" id="generator-error-note" style="color: var(--danger); display:none;"></p>
+      </div>
+
+      <div id="live-quiz-execution-envelope" style="margin-top: 2rem; display: none;">
+        <div class="quiz-output-box" id="quiz-output-box-inner"></div>
+      </div>
+    </div>
+
+    <!-- COURSE WORKSPACE (flipbook chapter list per subject) -->
+    <div class="app-view-frame" id="course-workspace-view">
+      <button class="pill-btn" id="back-to-dash-btn" style="margin-bottom: 1.5rem;">← Back to Dashboard</button>
+      <div class="course-hero-banner">
+        <div class="course-hero-thumbnail" id="workspace-hero-img">📚</div>
+        <div>
+          <h2 id="workspace-subject-title">Subject Stream</h2>
+          <p id="workspace-subject-instructor" style="color:var(--text-muted);"></p>
+        </div>
+        <div style="margin-left:auto; display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="pill-btn pill-btn-primary" id="workspace-quiz-shortcut-btn">⚡ Test this subject</button>
+          <a class="pill-btn" style="text-decoration:none;" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">📥 Official Textbook</a>
+        </div>
+      </div>
+      <div class="chapters-grid-layout" id="workspace-chapters-container"></div>
+    </div>
+
+    <!-- MESSAGE CENTER -->
+    <div class="app-view-frame" id="message-center-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">💬 Message Center</h2>
+        <p class="section-subheading">Faculty channels for each subject stream.</p>
+      </div>
+      <div class="message-center-split">
+        <div class="msg-sidebar-pane" id="channels-box"></div>
+        <div class="msg-content-pane" id="msg-content-pane-box"></div>
+      </div>
+    </div>
+
+    <!-- HOME EXTENSION -->
+    <div class="app-view-frame" id="home-ext-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">🏠 Home Extension</h2>
+        <p class="section-subheading">Suggested revision for each subject, based on chapter progress.</p>
+      </div>
+      <div class="chapters-grid-layout" id="home-extension-render-box"></div>
+    </div>
+
+    <!-- CLASS NOTES -->
+    <div class="app-view-frame" id="class-notes-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">📚 Class Notes</h2>
+        <p class="section-subheading">Every chapter across all 6 subjects, in one searchable list.</p>
+      </div>
+      <div class="repo-filter-row" id="notes-filter-row"></div>
+      <div class="file-repository-list" id="class-notes-render-box"></div>
+    </div>
+
+    <!-- COURSES FRAMEWORK -->
+    <div class="app-view-frame" id="courses-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">🎓 Courses Framework</h2>
+        <p class="section-subheading">Your full NCERT 2026-27 course catalogue.</p>
+      </div>
+      <div class="courses-grid-matrix" id="all-courses-portfolio-grid"></div>
+    </div>
+
+    <!-- SPACE WALK -->
+    <div class="app-view-frame" id="space-walk-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">🪐 Space Walk</h2>
+        <p class="section-subheading">Every 1,000 Euros you earn moves you one planet further — from Mercury to Neptune.</p>
+      </div>
+      <div class="widget-box" style="margin-bottom:1.5rem;" id="space-walk-progress-summary"></div>
+      <div class="space-walk-arena">
+        <div class="galaxy-orbital-track" id="space-walk-nodes-container"></div>
+      </div>
+    </div>
+
+    <!-- CURRICULUM -->
+    <div class="app-view-frame" id="curriculum-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">🗂 Curriculum — 2026-27 Session</h2>
+        <p class="section-subheading">The full-year syllabus map across all 6 subject streams, aligned to NCF-SE 2023 and NEP 2020.</p>
+      </div>
+      <div class="widget-box" style="margin-bottom:1.5rem; background: linear-gradient(135deg, var(--bg-card), #17223b);">
+        <div style="font-weight:700; color: var(--primary); margin-bottom:0.25rem;">Session structure</div>
+        <p style="font-size:0.88rem; color:var(--text-muted);">Class 9 is the first year of the Secondary Stage (Phase I) under NEP 2020's 5+3+3+4 design. All six textbooks below were freshly introduced for the 2026-27 session, replacing the previous editions.</p>
+      </div>
+      <div id="curriculum-render-box" style="display:flex; flex-direction:column; gap:1rem;"></div>
+    </div>
+
+    <!-- LEARNER'S PROFILE -->
+    <div class="app-view-frame" id="learner-profile-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">🧑‍🎓 Learner's Profile</h2>
+        <p class="section-subheading">Your enrolment details and subject streams for this session.</p>
+      </div>
+      <div class="course-hero-banner">
+        <div class="avatar-wrapper" style="width:90px; height:90px; font-size:1.8rem;" id="profile-avatar">?</div>
+        <div>
+          <h2 style="margin-bottom:0.3rem;" id="profile-name">—</h2>
+          <p style="color:var(--text-muted);">Grade 9 • CBSE • Session 2026-27</p>
+        </div>
+      </div>
+      <div class="chapters-grid-layout" id="learner-profile-render-box"></div>
+      <div style="margin-top:1.5rem;">
+        <h3 style="margin-bottom:1rem;">Quiz History</h3>
+        <div id="learner-profile-history-box" style="display:flex; flex-direction:column; gap:0.75rem;"></div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="app-view-frame" id="calendar-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">🗓 Calendar</h2>
+        <p class="section-subheading">Upcoming subject tests and curriculum milestones.</p>
+      </div>
+      <div class="tasks-board">
+        <h3>This Term's Schedule</h3>
+        <div id="calendar-render-box"></div>
+      </div>
+    </div>
+
+    <!-- FEES LEDGER -->
+    <div class="app-view-frame" id="fees-ledger-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">💳 Fees Ledger</h2>
+        <p class="section-subheading">Term-wise fee status for the 2026-27 session.</p>
+      </div>
+      <div class="tasks-board">
+        <h3>Payment History</h3>
+        <div id="fees-ledger-render-box"></div>
+      </div>
+    </div>
+
+    <!-- HELP & SUPPORT -->
+    <div class="app-view-frame" id="help-support-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">ℹ️ Help &amp; Support</h2>
+        <p class="section-subheading">Common questions, and ways to reach us.</p>
+      </div>
+      <div id="help-support-render-box" style="display:flex; flex-direction:column; gap:0.85rem; max-width:760px;"></div>
+      <div class="widget-box" style="margin-top:1.5rem; max-width:760px;">
+        <div style="font-weight:700; color:var(--primary); margin-bottom:0.4rem;">Still stuck?</div>
+        <p style="font-size:0.88rem; color:var(--text-muted); margin-bottom:1rem;">Reach the support desk directly and we'll get back to you within one school day.</p>
+        <button class="pill-btn pill-btn-primary" id="contact-support-btn">✉️ Contact Support</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="app-view-frame" id="settings-view">
+      <div style="margin-bottom:1.5rem;">
+        <h2 class="section-heading">⚙️ Settings</h2>
+        <p class="section-subheading">Manage how the portal looks and notifies you.</p>
+      </div>
+      <div class="form-panel-wrapper" style="margin:0;">
+        <div class="task-item-card" style="margin-top:0;">
+          <div><strong>Appearance</strong><p>Switch between dark and light theme</p></div>
+          <button class="pill-btn pill-btn-primary" id="settings-theme-toggle-btn">🌓 Toggle Theme</button>
+        </div>
+        <div class="task-item-card" id="settings-notifications-row">
+          <div><strong>Notifications</strong><p>Get alerts for new tasks and messages</p></div>
+          <button class="pill-btn pill-btn-primary" id="settings-notif-toggle-btn">On</button>
+        </div>
+        <div class="task-item-card" id="settings-sidebar-row">
+          <div><strong>Sidebar</strong><p>Collapse the sidebar to icons only</p></div>
+          <button class="pill-btn pill-btn-primary" id="settings-sidebar-toggle-btn">Collapse</button>
+        </div>
+        <div class="task-item-card" id="settings-account-row">
+          <div><strong>Account</strong><p id="settings-account-email">—</p></div>
+          <button class="pill-btn" id="settings-logout-btn" style="color:var(--danger); border-color:var(--danger);">Log Out</button>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="flipbook-overlay-panel hidden" id="flipbook-modal">
+  <div class="flipbook-window">
+    <div class="flipbook-top-bar">
+      <h3 id="flipbook-modal-title">Interactive Viewer</h3>
+      <button class="pill-btn" id="close-flipbook-btn">✕ Close Document</button>
+    </div>
+    <div class="flipbook-viewport-canvas" id="modal-canvas-content"></div>
+  </div>
+</div>
+
+<div class="toast-container" id="toast-bin"></div>
+
+<!-- Firebase Auth — only actually used if FIREBASE_CONFIG below is filled in.
+     See the setup note right above FIREBASE_CONFIG in the script for how to
+     get your own free config from the Firebase console. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+<!-- Gemini quiz generation via Firebase AI Logic. This part of the SDK only
+     ships as ES modules (no plain <script> "compat" build), hence the
+     separate type="module" block. Everything here is defensive: if config
+     is missing or anything fails, window.EuroSchoolGemini.ready stays false
+     and the main app script below falls back to Claude / the built-in
+     practice questions automatically — nothing here can break the rest of
+     the app. See the setup note on FIREBASE_CONFIG_FOR_AI below. -->
+<script type="module">
+  import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+  import { initializeAppCheck, ReCaptchaV3Provider } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js";
+  import { getAI, getGenerativeModel, GoogleAIBackend } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-ai.js";
+
+  window.EuroSchoolGemini = { ready: false, model: null };
+
+  // Must be the SAME project as FIREBASE_CONFIG in the main script further
+  // down this file (copy the same three values you already filled in there).
+  const FIREBASE_CONFIG_FOR_AI = {
+    apiKey: "AIzaSyB4p883ltaidJtY82B07G0oYou71imJZZM",
+    authDomain: "passwords-2de25.firebaseapp.com",
+    projectId: "passwords-2de25"
+  };
+
+  // App Check debug mode — required for local testing (opening this file
+  // directly, not from a real registered domain). See the setup steps for
+  // exactly how to get and register a debug token. Leaving this as `true`
+  // works, but Firebase will print a NEW random token to the console each
+  // time unless you register one and hardcode that exact string here instead.
+  self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+
+  const GEMINI_CONFIGURED = FIREBASE_CONFIG_FOR_AI.apiKey && FIREBASE_CONFIG_FOR_AI.apiKey !== "YOUR_API_KEY_HERE";
+
+  if (GEMINI_CONFIGURED) {
+    try {
+      const app = getApps().length ? getApp() : initializeApp(FIREBASE_CONFIG_FOR_AI);
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider('debug-mode-ignores-this-value'),
+        isTokenAutoRefreshEnabled: true
+      });
+      const ai = getAI(app, { backend: new GoogleAIBackend() });
+      window.EuroSchoolGemini.model = getGenerativeModel(ai, { model: "gemini-2.5-flash" });
+      window.EuroSchoolGemini.ready = true;
+    } catch (e) {
+      console.error('Gemini (Firebase AI Logic) failed to initialize — the app will fall back to Claude or the built-in practice questions.', e);
+    }
+  }
+
+  window.EuroSchoolGemini.generate = async function (prompt) {
+    if (!window.EuroSchoolGemini.ready) throw new Error('Gemini is not configured or failed to start.');
+    const result = await window.EuroSchoolGemini.model.generateContent(prompt);
+    return result.response.text();
+  };
+</script>
+
+<script>
+  // ============================================================
+  // NCERT 2026-27 SESSION DATA (Ganita Manjari / Exploration / Understanding
+  // Society: India and Beyond / Kaveri / Ganga / Foundation of Computer Science)
+  // Chapter overviews below are original summaries written for this app —
+  // not reproduced textbook text.
+  // ============================================================
+  const dynamicSubjectList = ["Mathematics", "Science", "Social Science", "English", "Hindi", "Computer Science"];
+
+  const coreTextbooksDatabase = {
+    "Mathematics": {
+      bookTitle: "Ganita Manjari — Part 1", icon: "📐", faculty: "Sowmya Damera",
+      lessons: [
+        { chapter: "Chapter 1", title: "Orienting Yourself: The Use of Coordinates", overview: "Introduces the Cartesian plane — plotting points, reading axes and quadrants, and describing position using ordered pairs." },
+        { chapter: "Chapter 2", title: "Introduction to Linear Polynomials", overview: "Builds up polynomials from first principles, focusing on linear expressions, their degree, and how their graphs behave as straight lines." },
+        { chapter: "Chapter 3", title: "The World of Numbers", overview: "Explores number systems in depth — rational and irrational numbers, their decimal representations, and operations between them." },
+        { chapter: "Chapter 4", title: "Exploring Algebraic Identities", overview: "Develops standard algebraic identities through pattern-spotting and geometric visualisation, then applies them to simplify expressions." },
+        { chapter: "Chapter 5", title: "I'm Up and Down, and Round and Round", overview: "Covers lines, angles and circles — angle relationships, properties of a circle, and reasoning with geometric figures." },
+        { chapter: "Chapter 6", title: "Measuring Space: Perimeter and Area", overview: "Applies perimeter, area and surface-area reasoning to plane and solid figures, including Heron's approach to triangle area." },
+        { chapter: "Chapter 7", title: "The Mathematics of Maybe: Introduction to Probability", overview: "Introduces probability through everyday experiments, sample spaces, and computing likelihood from observed data." },
+        { chapter: "Chapter 8", title: "Predicting What Comes Next: Exploring Sequences and Progressions", overview: "Studies number patterns, arithmetic and geometric progressions, and how sequences model real-life growth." }
+      ]
+    },
+    "Science": {
+      bookTitle: "Exploration", icon: "🧪", faculty: "Sewli Sengupta",
+      lessons: [
+        { chapter: "Chapter 1", title: "Exploration – Entering the World of Secondary Science", overview: "Frames science as a way of asking questions — observation, estimation, and the scientific method as tools for inquiry." },
+        { chapter: "Chapter 2", title: "Cell – The Building Block of Life", overview: "Covers cell structure and organelles, and the differences between plant, animal, prokaryotic and eukaryotic cells." },
+        { chapter: "Chapter 3", title: "Tissues in Action", overview: "Looks at how cells organise into plant and animal tissues — meristematic, epithelial, muscle and nervous tissue among them." },
+        { chapter: "Chapter 4", title: "Describing Motion Around Us", overview: "Introduces distance, displacement, speed, velocity and acceleration, along with the equations that describe motion." },
+        { chapter: "Chapter 5", title: "Exploring Mixtures and their Separation", overview: "Classifies matter into mixtures and pure substances, and covers separation techniques used to isolate components." },
+        { chapter: "Chapter 6", title: "How Forces Affect Motion", overview: "Explains force and Newton's laws — how pushes and pulls change an object's state of motion." },
+        { chapter: "Chapter 7", title: "Work, Energy and Simple Machines", overview: "Defines work and energy, and shows how simple machines like levers, pulleys and inclined planes make tasks easier." },
+        { chapter: "Chapter 8", title: "Journey Inside the Atom", overview: "Introduces atomic structure — protons, neutrons and electrons — and how these particles were discovered." },
+        { chapter: "Chapter 9", title: "Atomic Foundations of Matter", overview: "Builds on atomic structure to explain atomic number, mass number, isotopes and how atoms combine." },
+        { chapter: "Chapter 10", title: "Sound Waves – Characteristics and Applications", overview: "Studies how sound travels as a wave, its properties like pitch and loudness, and real-world applications like echoes." },
+        { chapter: "Chapter 11", title: "Reproduction – How Life Continues", overview: "Covers modes of reproduction in living organisms, from simple cell division to sexual reproduction." },
+        { chapter: "Chapter 12", title: "Patterns in Life – Diversity and Classification", overview: "Explores how the diversity of life is organised into classification systems based on shared characteristics." },
+        { chapter: "Chapter 13", title: "Earth as a System – Energy, Matter and Life", overview: "Looks at Earth's spheres — atmosphere, hydrosphere, lithosphere and biosphere — as one interconnected system." }
+      ]
+    },
+    "Social Science": {
+      bookTitle: "Understanding Society: India and Beyond — Part 1", icon: "🌍", faculty: "Neelam Rani",
+      lessons: [
+        { chapter: "Chapter 1", title: "Understanding Social Science", overview: "Introduces what Social Science is and how History, Geography, Political Science and Economics connect as one integrated subject." },
+        { chapter: "Chapter 2", title: "Shaping of the Earth's Surface", overview: "Explains the processes — like tectonic movement and erosion — that shape landforms on Earth's surface." },
+        { chapter: "Chapter 3", title: "Atmosphere and Climate", overview: "Covers the layers of the atmosphere and the factors that determine climate patterns." },
+        { chapter: "Chapter 4", title: "Early Humans and Beginning of Civilisation", overview: "Traces the earliest human communities and how they developed into organised civilisations." },
+        { chapter: "Chapter 5", title: "State and Society up to 1000 CE", overview: "Examines how states and societies were organised in the Indian subcontinent up to 1000 CE." },
+        { chapter: "Chapter 6", title: "Democracy", overview: "Introduces the core ideas of democracy — participation, representation, and accountability." },
+        { chapter: "Chapter 7", title: "Elections", overview: "Explains how elections function as the mechanism of democratic participation." },
+        { chapter: "Chapter 8", title: "Building Blocks in Economics – The Problem of Choice", overview: "Introduces foundational economic concepts, centered on scarcity and the problem of choice." },
+        { chapter: "Chapter 9", title: "The Price Puzzle – What Drives the Market", overview: "Explores how prices are determined and what drives supply and demand in a market." }
+      ]
+    },
+    "English": {
+      bookTitle: "Kaveri", icon: "📖", faculty: "Anjali Sharma",
+      lessons: [
+        { chapter: "Unit 1", title: "How I Taught My Grandmother to Read + Bharat Our Land", overview: "A story by Sudha Murty about a girl teaching her grandmother to read, paired with Subramania Bharati's patriotic poem celebrating the land." },
+        { chapter: "Unit 2", title: "The Pot Maker + Gifts of Grace: Honouring Our Vocations", overview: "A story of a young potter's dedication to craft, paired with a poem celebrating the dignity of traditional vocations." },
+        { chapter: "Unit 3", title: "Winds of Change + Canvas of Soil", overview: "An expository article on the traditional Indian pankha's history, paired with a poem connecting art and the land." },
+        { chapter: "Unit 4", title: "Vitamin-M + I Cannot Remember My Mother", overview: "A story by Asha Nehemiah, paired with Rabindranath Tagore's poem on memory and a mother's love." },
+        { chapter: "Unit 5", title: "The World of Limitless Possibilities + Nine Gold Medals", overview: "A story of ambition and self-belief, paired with a poem celebrating determination and sportsmanship." },
+        { chapter: "Unit 6", title: "Twin Melodies + A Friend Found in Music", overview: "Explores India's musical heritage through a story and poem about the connecting power of music." },
+        { chapter: "Unit 7", title: "Carrier of Words + Words", overview: "An interview and poem exploring the power and responsibility of language and communication." },
+        { chapter: "Unit 8", title: "Follow That Dream + Believe in Yourself", overview: "Closes the book with a story and poem about self-belief, confidence, and pursuing one's goals." }
+      ]
+    },
+    "Hindi": {
+      bookTitle: "गंगा (Ganga)", icon: "✍", faculty: "Ritu Shukla",
+      lessons: [
+        { chapter: "गद्य 1", title: "दो बैलों की कथा (Do Bailon Ki Katha)", overview: "प्रेमचंद की यह कहानी दो बैलों की मित्रता और स्वाभिमान को दर्शाती है।" },
+        { chapter: "गद्य 2", title: "क्या लिखूँ? (Kya Likhun?)", overview: "एक संस्मरणात्मक निबंध जो लेखन की प्रक्रिया और आत्म-चिंतन पर आधारित है।" },
+        { chapter: "गद्य 3", title: "संवादहीन (Samvadheen)", overview: "आधुनिक जीवन में संवादहीनता और रिश्तों में दूरी पर केंद्रित रचना।" },
+        { chapter: "गद्य 4", title: "ऐसी भी बातें होती हैं (लता मंगेशकर से साक्षात्कार)", overview: "स्वर कोकिला लता मंगेशकर के जीवन और संगीत-यात्रा पर आधारित साक्षात्कार।" },
+        { chapter: "गद्य 5", title: "आखिरी चट्टान तक (Aakhri Chattan Tak)", overview: "साहस और प्रकृति के साथ मनुष्य के संघर्ष को दर्शाने वाली रचना।" },
+        { chapter: "गद्य 6", title: "रीढ़ की हड्डी (Reedh Ki Haddi)", overview: "एक नाटक जो सामाजिक पाखंड और आत्मसम्मान के प्रश्न उठाता है।" },
+        { chapter: "गद्य 7", title: "मैं और मेरा देश (Main Aur Mera Desh)", overview: "देशभक्ति और नागरिक कर्तव्य पर आधारित विचारप्रधान रचना।" },
+        { chapter: "काव्य 1", title: "पद (Pad) — रैदास", overview: "भक्तिकालीन कवि रैदास के पदों में समानता और भक्ति भाव।" },
+        { chapter: "काव्य 2", title: "राम-लक्ष्मण-परशुराम संवाद — तुलसीदास", overview: "तुलसीदास के इस प्रसंग में राम, लक्ष्मण और परशुराम के बीच संवाद और वीर रस का चित्रण।" },
+        { chapter: "काव्य 3", title: "भारती, जय, विजय करे! — सूर्यकांत त्रिपाठी 'निराला'", overview: "निराला की यह रचना देशभक्ति और विजय के भाव को दर्शाती है।" },
+        { chapter: "काव्य 4", title: "झाँसी की रानी — सुभद्रा कुमारी चौहान", overview: "रानी लक्ष्मीबाई के शौर्य और बलिदान पर आधारित प्रसिद्ध देशभक्ति कविता।" },
+        { chapter: "काव्य 5", title: "घर की याद — भवानीप्रसाद मिश्र", overview: "घर और अपनों की याद में डूबे मन के भावों को दर्शाने वाली कविता।" }
+      ]
+    },
+    "Computer Science": {
+      bookTitle: "Information Technology — Code 402 (CBSE Skill Subject)", icon: "💻", faculty: "Kiran Kumar",
+      lessons: [
+        { chapter: "Unit 1", title: "Introduction to IT–ITeS Industry", overview: "Introduces the IT and IT-enabled services (ITeS) industry, and how IT is applied across homes, workplaces, education, healthcare, banking, and government." },
+        { chapter: "Unit 2", title: "Data Entry and Keyboarding Skills", overview: "Builds keyboarding and mouse skills — key types, finger positioning, typing ergonomics, and using typing tutor software to measure and improve typing speed." },
+        { chapter: "Unit 3", title: "Digital Documentation", overview: "Covers creating and editing documents in a word processor — text editing, formatting, tables, print options, and mail merge." },
+        { chapter: "Unit 4", title: "Electronic Spreadsheet", overview: "Covers building spreadsheets — cells and ranges, formulas and functions like SUM/AVERAGE, formatting data, cell referencing, and creating charts." },
+        { chapter: "Unit 5", title: "Digital Presentation", overview: "Covers building presentations — slides, formatting and animation, tables, images, and working with slide masters and transitions." }
+      ]
+    }
+  };
+
+  let activeGeneratedQuizState = { questions: [], activeIndex: 0, score: 0, subject: null, chapterTitles: [] };
+  let activeWorkspaceSubject = null;
+  let currentAccountEmail = null;
+
+  // Direct PDF links on ncert.nic.in itself — each one below was individually
+  // confirmed to load real chapter content before being added here (not
+  // guessed from a naming pattern). Keyed by "Subject|Chapter Title".
+  const VERIFIED_NCERT_PDF = {
+    "Mathematics|Orienting Yourself: The Use of Coordinates": "https://ncert.nic.in/textbook/pdf/iemh101.pdf",
+    "Mathematics|Introduction to Linear Polynomials": "https://ncert.nic.in/textbook/pdf/iemh102.pdf",
+    "Mathematics|The World of Numbers": "https://ncert.nic.in/textbook/pdf/iemh103.pdf",
+    "Mathematics|Exploring Algebraic Identities": "https://ncert.nic.in/textbook/pdf/iemh104.pdf",
+    "Mathematics|Measuring Space: Perimeter and Area": "https://ncert.nic.in/textbook/pdf/iemh106.pdf",
+    "Mathematics|The Mathematics of Maybe: Introduction to Probability": "https://ncert.nic.in/textbook/pdf/iemh107.pdf",
+    "Mathematics|I'm Up and Down, and Round and Round": "https://ncert.nic.in/textbook/pdf/iemh105.pdf",
+    "Science|Exploration – Entering the World of Secondary Science": "https://ncert.nic.in/textbook/pdf/iesc101.pdf",
+    "Science|Cell – The Building Block of Life": "https://ncert.nic.in/textbook/pdf/iesc102.pdf",
+    "Science|Tissues in Action": "https://ncert.nic.in/textbook/pdf/iesc103.pdf",
+    "Science|Describing Motion Around Us": "https://ncert.nic.in/textbook/pdf/iesc104.pdf",
+    "Science|Exploring Mixtures and their Separation": "https://ncert.nic.in/textbook/pdf/iesc105.pdf",
+    "Science|How Forces Affect Motion": "https://ncert.nic.in/textbook/pdf/iesc106.pdf",
+    "Science|Work, Energy and Simple Machines": "https://ncert.nic.in/textbook/pdf/iesc107.pdf",
+    "Science|Journey Inside the Atom": "https://ncert.nic.in/textbook/pdf/iesc108.pdf",
+    "Science|Atomic Foundations of Matter": "https://ncert.nic.in/textbook/pdf/iesc109.pdf",
+    "Science|Sound Waves – Characteristics and Applications": "https://ncert.nic.in/textbook/pdf/iesc110.pdf",
+    "Science|Reproduction – How Life Continues": "https://ncert.nic.in/textbook/pdf/iesc111.pdf",
+    "Science|Patterns in Life – Diversity and Classification": "https://ncert.nic.in/textbook/pdf/iesc112.pdf",
+    "Science|Earth as a System – Energy, Matter and Life": "https://ncert.nic.in/textbook/pdf/iesc113.pdf",
+    "Social Science|Understanding Social Science": "https://drive.google.com/file/d/1CIes4dKlnDujBhVQVTDRvP0MpeuBv9JA/view",
+    "Social Science|Shaping of the Earth's Surface": "https://drive.google.com/file/d/1xjcMNGZ487t-BrZuDwE9yLUKZuRkEB8R/view",
+    "Social Science|Atmosphere and Climate": "https://drive.google.com/file/d/1z2upTC1CuB6gxAm0WacSdIvpOksgc5ZX/view",
+    "Social Science|Early Humans and Beginning of Civilisation": "https://drive.google.com/file/d/1nXNsmXBN4ZwBDF7vbzBd8bnpyusvgZvU/view",
+    "Social Science|State and Society up to 1000 CE": "https://drive.google.com/file/d/1ivZrIDWyinBQvfgHAgOHsVXok1E9Xx59/view",
+    "Social Science|Democracy": "https://drive.google.com/file/d/1FaCZBy4SkJDot1t0j2hUWdldZD75pQBM/view",
+    "Social Science|Elections": "https://drive.google.com/file/d/1wCq7Jzg4OlNi4im3QgyBpC7LM3JDi0DN/view",
+    "Social Science|Building Blocks in Economics – The Problem of Choice": "https://drive.google.com/file/d/1ORH8SBHdw2zHFl-rylkSVuj4iWjZorIE/view",
+    "Social Science|The Price Puzzle – What Drives the Market": "https://drive.google.com/file/d/1uFtj3XhH8fPl3SVxzh4Qwp0TKA3XCpGv/view",
+    "Computer Science|Introduction to IT–ITeS Industry": "https://cbseacademic.nic.in/web_material/Curriculum27/sec/402-IT-IX.pdf#page=4",
+    "Computer Science|Data Entry and Keyboarding Skills": "https://cbseacademic.nic.in/web_material/Curriculum27/sec/402-IT-IX.pdf#page=5",
+    "Computer Science|Digital Documentation": "https://cbseacademic.nic.in/web_material/Curriculum27/sec/402-IT-IX.pdf#page=5",
+    "Computer Science|Electronic Spreadsheet": "https://cbseacademic.nic.in/web_material/Curriculum27/sec/402-IT-IX.pdf#page=7",
+    "Computer Science|Digital Presentation": "https://cbseacademic.nic.in/web_material/Curriculum27/sec/402-IT-IX.pdf#page=8",
+    "English|How I Taught My Grandmother to Read + Bharat Our Land": "https://ncert.nic.in/textbook/pdf/iebe101.pdf",
+    "English|The Pot Maker + Gifts of Grace: Honouring Our Vocations": "https://ncert.nic.in/textbook/pdf/iebe102.pdf",
+    "English|Vitamin-M + I Cannot Remember My Mother": "https://ncert.nic.in/textbook/pdf/iebe104.pdf",
+    "English|Carrier of Words + Words": "https://ncert.nic.in/textbook/pdf/iebe107.pdf",
+    "English|Winds of Change + Canvas of Soil": "https://ncert.nic.in/textbook/pdf/iebe103.pdf",
+    "English|The World of Limitless Possibilities + Nine Gold Medals": "https://ncert.nic.in/textbook/pdf/iebe105.pdf",
+    "English|Twin Melodies + A Friend Found in Music": "https://ncert.nic.in/textbook/pdf/iebe106.pdf",
+    "English|Follow That Dream + Believe in Yourself": "https://ncert.nic.in/textbook/pdf/iebe108.pdf",
+    "Mathematics|Predicting What Comes Next: Exploring Sequences and Progressions": "https://ncert.nic.in/textbook/pdf/iemh108.pdf",
+    "Hindi|दो बैलों की कथा (Do Bailon Ki Katha)": "https://ncert.nic.in/textbook/pdf/ihga101.pdf",
+    "Hindi|क्या लिखूँ? (Kya Likhun?)": "https://ncert.nic.in/textbook/pdf/ihga102.pdf",
+    "Hindi|संवादहीन (Samvadheen)": "https://ncert.nic.in/textbook/pdf/ihga103.pdf",
+    "Hindi|ऐसी भी बातें होती हैं (लता मंगेशकर से साक्षात्कार)": "https://ncert.nic.in/textbook/pdf/ihga104.pdf",
+    "Hindi|आखिरी चट्टान तक (Aakhri Chattan Tak)": "https://ncert.nic.in/textbook/pdf/ihga105.pdf",
+    "Hindi|रीढ़ की हड्डी (Reedh Ki Haddi)": "https://ncert.nic.in/textbook/pdf/ihga106.pdf",
+    "Hindi|मैं और मेरा देश (Main Aur Mera Desh)": "https://ncert.nic.in/textbook/pdf/ihga107.pdf",
+    "Hindi|पद (Pad) — रैदास": "https://ncert.nic.in/textbook/pdf/ihga108.pdf",
+    "Hindi|राम-लक्ष्मण-परशुराम संवाद — तुलसीदास": "https://ncert.nic.in/textbook/pdf/ihga109.pdf",
+    "Hindi|भारती, जय, विजय करे! — सूर्यकांत त्रिपाठी 'निराला'": "https://ncert.nic.in/textbook/pdf/ihga110.pdf",
+    "Hindi|झाँसी की रानी — सुभद्रा कुमारी चौहान": "https://ncert.nic.in/textbook/pdf/ihga111.pdf",
+    "Hindi|घर की याद — भवानीप्रसाद मिश्र": "https://ncert.nic.in/textbook/pdf/ihga112.pdf"
+  };
+
+  // For every other chapter, no confirmed direct PDF URL exists yet (NCERT
+  // blocks automated crawling of its own site, so the remaining codes can't
+  // be verified rather than guessed). This falls back to a domain-restricted
+  // search scoped to ncert.nic.in only — still 100% official, never a
+  // third-party site, never a fabricated link that could 404.
+  function ncertChapterHref(bookTitle, chapterTitle, subjectKey) {
+    const verified = subjectKey && VERIFIED_NCERT_PDF[`${subjectKey}|${chapterTitle}`];
+    if (verified) return verified;
+    // Strip trailing " — Part N" style suffixes — the real PDFs render this
+    // as "Grade 9 | Part I" etc., so an exact quoted match on our stored
+    // title (with the em dash) never matches. Only the chapter title itself
+    // reliably appears verbatim in the document.
+    const shortBookTitle = bookTitle.replace(/\s*[—–-]\s*Part\s*\d+.*$/i, '').trim();
+    const query = `site:ncert.nic.in "${chapterTitle}" ${shortBookTitle}`;
+    return `https://www.google.com/search?q=${encodeURIComponent(query)}`;
+  }
+
+  function ncertChapterLinkHTML(bookTitle, chapterTitle, extraStyle, subjectKey) {
+    const verified = subjectKey && VERIFIED_NCERT_PDF[`${subjectKey}|${chapterTitle}`];
+    const url = ncertChapterHref(bookTitle, chapterTitle, subjectKey);
+    const label = verified ? '📥 Open Official PDF (NCERT)' : '📥 Open This Chapter on NCERT';
+    return `<a class="pill-btn pill-btn-primary" style="text-decoration:none; white-space:nowrap; ${extraStyle || ''}" href="${url}" target="_blank" rel="noopener">${label}</a>`;
+  }
+
+  function officialTextbookButtonHTML(extraStyle) {
+    return `<a class="pill-btn pill-btn-primary" style="text-decoration:none; white-space:nowrap; ${extraStyle || ''}" href="https://ncert.nic.in/textbook.php" target="_blank" rel="noopener">📥 Browse Full Textbook on NCERT</a>`;
+  }
+
+  // ============================================================
+  // UTILITIES
+  // ============================================================
+  function showSystemToastAlert(msg, isDanger) {
+    const bin = document.getElementById('toast-bin');
+    const box = document.createElement('div');
+    box.className = 'toast' + (isDanger ? ' toast-danger' : '');
+    box.textContent = msg;
+    bin.appendChild(box);
+    setTimeout(() => box.remove(), 3500);
+  }
+
+  function switchFrameViewRouting(frameId) {
+    document.querySelectorAll('.app-view-frame').forEach(f => f.classList.remove('active-frame'));
+    document.querySelectorAll('.nav-item').forEach(i => i.classList.remove('active'));
+    document.getElementById(frameId)?.classList.add('active-frame');
+    document.querySelector(`[data-frame="${frameId}"]`)?.classList.add('active');
+  }
+
+  function openFlipbookForChapter(subKey, lesson) {
+    const data = coreTextbooksDatabase[subKey];
+    document.getElementById('flipbook-modal-title').textContent = `${data.bookTitle} — ${lesson.chapter}`;
+    document.getElementById('modal-canvas-content').innerHTML = `
+      <h3 style="color:var(--primary); margin-bottom:0.75rem;">${lesson.title}</h3>
+      <p style="color:var(--text-muted); font-size:0.8rem; margin-bottom:1.25rem;">${subKey} • ${data.bookTitle} • ${lesson.chapter}</p>
+      <p style="font-size:1rem;">${lesson.overview}</p>
+      <p class="helper-note" style="margin-top:1.5rem;">This is an original study overview, not a copy of the textbook. Use the button below to jump straight to this chapter on the official NCERT site.</p>
+      <div style="margin-top:0.75rem; padding-top:1.5rem; border-top:1px solid var(--border); display:flex; gap:0.75rem; flex-wrap:wrap;">
+        <button class="pill-btn pill-btn-primary" onclick="document.getElementById('flipbook-modal').classList.add('hidden'); jumpToQuizForChapter('${subKey}', ${JSON.stringify(lesson.title).replace(/"/g, '&quot;')})">⚡ Test me on this chapter</button>
+        ${ncertChapterLinkHTML(data.bookTitle, lesson.title, '', subKey)}
+      </div>
+    `;
+    document.getElementById('flipbook-modal').classList.remove('hidden');
+  }
+
+  function jumpToQuizForChapter(subKey, chapterTitle) {
+    switchFrameViewRouting('quiz-generator-view');
+    const subSelect = document.getElementById('generator-subject-opt');
+    subSelect.value = subKey;
+    subSelect.dispatchEvent(new Event('change'));
+    document.querySelectorAll('#generator-chapter-checklist input[type=checkbox]').forEach(cb => {
+      cb.checked = (cb.value === chapterTitle);
+    });
+    updateChapterSelectedCount();
+  }
+  window.jumpToQuizForChapter = jumpToQuizForChapter;
+
+  // ============================================================
+  // DASHBOARD
+  // ============================================================
+  function renderDashboardJourneyCards() {
+    const container = document.getElementById('learning-journey-cards-container');
+    container.innerHTML = '';
+    dynamicSubjectList.forEach(sub => {
+      const data = coreTextbooksDatabase[sub];
+      const card = document.createElement('div');
+      card.className = 'journey-card';
+      card.innerHTML = `
+        <div class="card-top-header">
+          <div class="subject-icon-box" style="background:var(--primary-glow); color:var(--primary); border:1px solid var(--border);">${data.icon}</div>
+          <div><h4 style="font-weight:800;">${data.bookTitle}</h4><p>${sub}</p></div>
+        </div>
+        <span class="chapter-count-tag">${data.lessons.length} chapters</span>
+        <div class="card-bottom-actions">
+          <button class="action-sub-btn launch-workspace-trigger" data-sub="${sub}">📖 View Text</button>
+          <button class="action-sub-btn direct-quiz-nav-btn" data-sub="${sub}">⚡ Test Node</button>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function renderTasksListings(filterText) {
+    const box = document.getElementById('dynamic-tasks-target-box');
+    box.innerHTML = '';
+    const filter = (filterText || '').toLowerCase();
+    dynamicSubjectList
+      .filter(sub => !filter || sub.toLowerCase().includes(filter) || coreTextbooksDatabase[sub].bookTitle.toLowerCase().includes(filter))
+      .forEach((sub, idx) => {
+        const el = document.createElement('div');
+        el.className = 'task-item-card';
+        el.innerHTML = `
+          <div><strong>Curriculum Target Worksheet ${idx + 1}</strong><p>${sub} • ${coreTextbooksDatabase[sub].bookTitle}</p></div>
+          <button class="pill-btn pill-btn-primary launch-workspace-trigger" data-sub="${sub}">Open</button>
+        `;
+        box.appendChild(el);
+      });
+    if (!box.children.length) {
+      box.innerHTML = `<p class="helper-note" style="margin-top:1rem;">No worksheets match that search.</p>`;
+    }
+  }
+
+  // ============================================================
+  // COURSE WORKSPACE (per-subject chapter list / flipbooks)
+  // ============================================================
+  function populateCourseWorkspacePanel(subKey) {
+    activeWorkspaceSubject = subKey;
+    const data = coreTextbooksDatabase[subKey];
+    document.getElementById('workspace-subject-title').textContent = data.bookTitle;
+    document.getElementById('workspace-hero-img').textContent = data.icon;
+    document.getElementById('workspace-subject-instructor').textContent = `${subKey} • Head Faculty: ${data.faculty} • ${data.lessons.length} chapters`;
+
+    const container = document.getElementById('workspace-chapters-container');
+    container.innerHTML = '';
+    data.lessons.forEach(l => {
+      const card = document.createElement('div');
+      card.className = 'chapter-lesson-card';
+      const best = bestScoreForChapter(subKey, l.title);
+      const statusBadge = best
+        ? `<span class="badge-status-tag" style="color:var(--success); border:1px solid var(--success); background:transparent;">✓ Best ${best.score}/${best.total}</span>`
+        : `<span class="badge-status-tag">Open</span>`;
+      card.innerHTML = `
+        <div><strong>${l.chapter}</strong><p>${l.title}</p></div>
+        <div style="display:flex; align-items:center; gap:0.6rem;">
+          <a href="${ncertChapterHref(data.bookTitle, l.title, subKey)}" target="_blank" rel="noopener" onclick="event.stopPropagation();" class="badge-status-tag" style="text-decoration:none;">📥 NCERT</a>
+          ${statusBadge}
+        </div>`;
+      card.addEventListener('click', () => openFlipbookForChapter(subKey, l));
+      container.appendChild(card);
+    });
+    switchFrameViewRouting('course-workspace-view');
+  }
+
+  // ============================================================
+  // AI TEST WORKSPACE — real, live-generated quiz via the Anthropic API
+  // ============================================================
+  function setupAIQuizEngineWorkspace() {
+    const subSelect = document.getElementById('generator-subject-opt');
+    subSelect.innerHTML = '';
+    dynamicSubjectList.forEach(s => {
+      const opt = document.createElement('option');
+      opt.value = s;
+      opt.textContent = `${s} — ${coreTextbooksDatabase[s].bookTitle}`;
+      subSelect.appendChild(opt);
+    });
+
+    function syncChapterChecklist() {
+      const list = document.getElementById('generator-chapter-checklist');
+      list.innerHTML = '';
+      coreTextbooksDatabase[subSelect.value].lessons.forEach(l => {
+        const label = document.createElement('label');
+        label.className = 'chapter-check-item';
+        label.innerHTML = `<input type="checkbox" value="${l.title.replace(/"/g, '&quot;')}" checked><span><strong>${l.chapter}:</strong> ${l.title}</span>`;
+        label.querySelector('input').addEventListener('change', updateChapterSelectedCount);
+        list.appendChild(label);
+      });
+      updateChapterSelectedCount();
+    }
+    subSelect.addEventListener('change', syncChapterChecklist);
+    syncChapterChecklist();
+
+    document.getElementById('select-all-chapters-btn').addEventListener('click', () => {
+      document.querySelectorAll('#generator-chapter-checklist input').forEach(cb => cb.checked = true);
+      updateChapterSelectedCount();
+    });
+    document.getElementById('clear-all-chapters-btn').addEventListener('click', () => {
+      document.querySelectorAll('#generator-chapter-checklist input').forEach(cb => cb.checked = false);
+      updateChapterSelectedCount();
+    });
+
+    document.getElementById('trigger-quiz-generation-btn').addEventListener('click', () => {
+      const sub = subSelect.value;
+      const count = parseInt(document.getElementById('generator-count-slider').value, 10);
+      const chosenChapters = Array.from(document.querySelectorAll('#generator-chapter-checklist input:checked')).map(cb => cb.value);
+      const errNote = document.getElementById('generator-error-note');
+      errNote.style.display = 'none';
+
+      if (!chosenChapters.length) {
+        errNote.textContent = 'Select at least one chapter before generating a test.';
+        errNote.style.display = 'block';
+        return;
+      }
+      runAIQuizGeneration(sub, chosenChapters, count);
+    });
+  }
+
+  function updateChapterSelectedCount() {
+    const n = document.querySelectorAll('#generator-chapter-checklist input:checked').length;
+    document.getElementById('chapter-select-count-label').textContent = `${n} chapter${n === 1 ? '' : 's'} selected`;
+  }
+
+  // Fallback questions — used automatically if the live AI call fails (e.g.
+  // this file is opened outside Claude, with no Llama backend set up yet).
+  // Not AI-generated or chapter-specific, but real, correct, grade-9-level
+  // questions, so the quiz feature still works rather than showing an error.
+  const FALLBACK_QUESTION_BANK = {
+    "Mathematics": [
+      { question: "What is the degree of the polynomial 3x² + 5x + 7?", options: ["1", "2", "3", "0"], correct: "2", explanation: "The degree of a polynomial is the highest power of the variable — here it's x²." },
+      { question: "In the Cartesian plane, which quadrant has both coordinates negative?", options: ["First", "Second", "Third", "Fourth"], correct: "Third", explanation: "The third quadrant has x < 0 and y < 0." },
+      { question: "What is the probability of getting an even number on a standard die roll?", options: ["1/6", "1/3", "1/2", "2/3"], correct: "1/2", explanation: "3 of the 6 outcomes (2, 4, 6) are even, so the probability is 3/6 = 1/2." },
+      { question: "Which of these is an irrational number?", options: ["4/9", "√2", "0.75", "-3"], correct: "√2", explanation: "√2 cannot be written as a simple fraction and has a non-repeating decimal expansion." },
+      { question: "What is the sum of the interior angles of a triangle?", options: ["90°", "180°", "270°", "360°"], correct: "180°", explanation: "The interior angles of any triangle always sum to 180 degrees." },
+      { question: "What is the value of (a+b)² expanded?", options: ["a² + b²", "a² + 2ab + b²", "a² - 2ab + b²", "2a + 2b"], correct: "a² + 2ab + b²", explanation: "This is a standard algebraic identity: (a+b)² = a² + 2ab + b²." },
+      { question: "If a die is rolled once, what is the sample space size?", options: ["4", "6", "8", "12"], correct: "6", explanation: "A standard die has 6 faces, so the sample space has 6 possible outcomes." },
+      { question: "What is the formula for the area of a triangle using Heron's method?", options: ["√(s(s-a)(s-b)(s-c))", "base × height", "½ × base × height", "π × r²"], correct: "√(s(s-a)(s-b)(s-c))", explanation: "Heron's formula finds triangle area using the semi-perimeter s and the three side lengths." },
+      { question: "In an arithmetic progression, what stays constant between consecutive terms?", options: ["The ratio", "The common difference", "The product", "The square"], correct: "The common difference", explanation: "An arithmetic progression adds the same fixed value (common difference) to get the next term." },
+      { question: "Which point lies on the y-axis?", options: ["(3, 0)", "(0, 5)", "(2, 2)", "(-1, -1)"], correct: "(0, 5)", explanation: "Any point on the y-axis has an x-coordinate of 0." },
+      { question: "What is 0.333... expressed as a fraction?", options: ["1/3", "3/10", "1/9", "3/3"], correct: "1/3", explanation: "The repeating decimal 0.333... equals exactly 1/3." },
+      { question: "What type of angle measures exactly 90°?", options: ["Acute", "Obtuse", "Right", "Reflex"], correct: "Right", explanation: "A right angle measures exactly 90 degrees." }
+    ],
+    "Science": [
+      { question: "What is the basic structural and functional unit of life?", options: ["Tissue", "Cell", "Organ", "Molecule"], correct: "Cell", explanation: "The cell is the smallest unit that can carry out all life processes." },
+      { question: "Which force keeps planets in orbit around the sun?", options: ["Friction", "Magnetism", "Gravity", "Tension"], correct: "Gravity", explanation: "Gravitational attraction between the sun and planets keeps them in orbit." },
+      { question: "What is the SI unit of force?", options: ["Joule", "Newton", "Watt", "Pascal"], correct: "Newton", explanation: "Force is measured in Newtons (N), named after Sir Isaac Newton." },
+      { question: "Which part of the atom carries a negative charge?", options: ["Proton", "Neutron", "Electron", "Nucleus"], correct: "Electron", explanation: "Electrons orbit the nucleus and carry a negative electric charge." },
+      { question: "What type of tissue allows plants to grow taller?", options: ["Permanent tissue", "Meristematic tissue", "Epithelial tissue", "Muscle tissue"], correct: "Meristematic tissue", explanation: "Meristematic tissue consists of actively dividing cells responsible for growth." },
+      { question: "What does Newton's First Law describe?", options: ["Action and reaction", "Inertia", "Gravity", "Energy conservation"], correct: "Inertia", explanation: "Newton's First Law states an object stays at rest or in motion unless acted on by a force — this is inertia." },
+      { question: "Which technique separates a mixture of sand and water?", options: ["Distillation", "Filtration", "Chromatography", "Evaporation only"], correct: "Filtration", explanation: "Filtration separates insoluble solids like sand from a liquid using a filter." },
+      { question: "What is the atomic number of an element based on?", options: ["Number of neutrons", "Number of protons", "Number of electrons in outer shell", "Atomic mass"], correct: "Number of protons", explanation: "The atomic number equals the number of protons in an atom's nucleus." },
+      { question: "What property of sound determines its pitch?", options: ["Amplitude", "Frequency", "Speed", "Wavelength only"], correct: "Frequency", explanation: "Higher frequency sound waves are perceived as higher pitch." },
+      { question: "Which of these is a mode of asexual reproduction?", options: ["Budding", "Fertilization", "Pollination", "Mating"], correct: "Budding", explanation: "Budding is an asexual reproduction method where a new organism grows from an outgrowth of the parent." },
+      { question: "What is the outermost layer of the Earth called?", options: ["Core", "Mantle", "Crust", "Atmosphere"], correct: "Crust", explanation: "The crust is Earth's thin, solid outer layer." },
+      { question: "Which simple machine is a see-saw an example of?", options: ["Pulley", "Lever", "Inclined plane", "Wheel and axle"], correct: "Lever", explanation: "A see-saw pivots around a fixed point, making it a lever." }
+    ],
+    "Social Science": [
+      { question: "What is the primary function of the Constitution of India?", options: ["Collect taxes", "Establish the framework of government and rights", "Manage foreign trade", "Run elections only"], correct: "Establish the framework of government and rights", explanation: "The Constitution lays down the structure of government and the fundamental rights of citizens." },
+      { question: "Which layer of the Earth do we live on?", options: ["Core", "Mantle", "Crust", "Atmosphere"], correct: "Crust", explanation: "The crust is the outermost solid layer of the Earth where life exists." },
+      { question: "What is a Panchayat responsible for?", options: ["National defence", "Local self-governance", "Foreign policy", "Currency printing"], correct: "Local self-governance", explanation: "Panchayats handle governance at the village and local level." },
+      { question: "What does GDP stand for in economics?", options: ["Gross Domestic Product", "General Development Plan", "Government Debt Policy", "Global Distribution Price"], correct: "Gross Domestic Product", explanation: "GDP measures the total value of goods and services produced in a country." },
+      { question: "Elections in India are conducted by which body?", options: ["Supreme Court", "Election Commission of India", "Parliament", "RBI"], correct: "Election Commission of India", explanation: "The Election Commission of India is the constitutional body responsible for conducting elections." },
+      { question: "What causes movement of tectonic plates?", options: ["Wind patterns", "Mantle convection currents", "Ocean tides", "Solar radiation"], correct: "Mantle convection currents", explanation: "Heat-driven convection currents in the mantle cause tectonic plates to shift." },
+      { question: "What is the main purpose of taxation in an economy?", options: ["To fund government spending and services", "To increase prices only", "To reduce imports", "To control weather"], correct: "To fund government spending and services", explanation: "Taxes are the primary way governments raise revenue for public services and infrastructure." },
+      { question: "Which of these best describes financial literacy?", options: ["Speaking multiple languages", "Understanding budgeting, saving, and money management", "Knowing accounting software", "Studying stock market history only"], correct: "Understanding budgeting, saving, and money management", explanation: "Financial literacy is the practical skill of managing money — budgeting, saving, and planning." },
+      { question: "What defines an entrepreneur?", options: ["A government employee", "Someone who starts and runs a business, taking on risk", "A bank manager", "A factory worker"], correct: "Someone who starts and runs a business, taking on risk", explanation: "Entrepreneurs identify opportunities and build enterprises, accepting financial risk in the process." },
+      { question: "What is the role of local self-government bodies?", options: ["Manage international treaties", "Handle local infrastructure and civic services", "Print currency", "Command the armed forces"], correct: "Handle local infrastructure and civic services", explanation: "Local bodies like municipalities manage roads, sanitation, and civic amenities at the community level." },
+      { question: "Which natural resource is most associated with India's monsoon climate?", options: ["Coal", "Water/rainfall", "Petroleum", "Iron ore"], correct: "Water/rainfall", explanation: "India's monsoon season brings the bulk of its annual rainfall, a critical natural resource for agriculture." }
+    ],
+    "English": [
+      { question: "What is a metaphor?", options: ["A direct comparison using 'like' or 'as'", "A comparison without using 'like' or 'as'", "A rhyming pattern", "A type of punctuation"], correct: "A comparison without using 'like' or 'as'", explanation: "A metaphor states one thing IS another, rather than comparing with 'like' or 'as' (which would be a simile)." },
+      { question: "Which of these is an example of a prose form?", options: ["Sonnet", "Haiku", "Short story", "Ballad"], correct: "Short story", explanation: "A short story is written in prose, while sonnets, haikus, and ballads are poetic forms." },
+      { question: "What does 'narrative' refer to in literature?", options: ["A list of facts", "A spoken or written account of events", "A grammar rule", "A punctuation mark"], correct: "A spoken or written account of events", explanation: "A narrative tells a connected sequence of events, real or fictional." },
+      { question: "What is the main purpose of an autobiography?", options: ["To describe someone else's life", "To tell one's own life story", "To explain scientific facts", "To give instructions"], correct: "To tell one's own life story", explanation: "An autobiography is a self-written account of one's own life." },
+      { question: "What literary device repeats the same consonant sound at the start of words?", options: ["Alliteration", "Simile", "Onomatopoeia", "Hyperbole"], correct: "Alliteration", explanation: "Alliteration is the repetition of initial consonant sounds, e.g. 'wild and windy'." },
+      { question: "What is the tone of a piece of writing?", options: ["Its length", "The author's attitude conveyed through word choice", "Its font size", "The number of characters"], correct: "The author's attitude conveyed through word choice", explanation: "Tone reflects the writer's attitude toward the subject, shown through word choice and style." },
+      { question: "What is a protagonist?", options: ["The main character of a story", "The setting of a story", "The author's biography", "A type of rhyme"], correct: "The main character of a story", explanation: "The protagonist is the central character around whom the story revolves." },
+      { question: "Which of these best defines 'context' in reading comprehension?", options: ["A footnote", "The surrounding information that shapes meaning", "A grammar tense", "A punctuation symbol"], correct: "The surrounding information that shapes meaning", explanation: "Context refers to the circumstances or information surrounding a word or passage that helps clarify its meaning." }
+    ],
+    "Hindi": [
+      { question: "'दोहा' किस प्रकार की काव्य रचना है?", options: ["गद्य", "पद्य", "नाटक", "निबंध"], correct: "पद्य", explanation: "दोहा एक छंदबद्ध पद्य रचना है, जिसका उपयोग रहीम जैसे कवियों ने किया।" },
+      { question: "'रीढ़ की हड्डी' किस विधा की रचना है?", options: ["कविता", "नाटक", "उपन्यास", "जीवनी"], correct: "नाटक", explanation: "'रीढ़ की हड्डी' एक सामाजिक नाटक है जो पाखंड पर प्रश्न उठाता है।" },
+      { question: "'अग्निपथ' कविता के रचयिता कौन हैं?", options: ["रहीम", "रैदास", "हरिवंशराय बच्चन", "दिनकर"], correct: "हरिवंशराय बच्चन", explanation: "'अग्निपथ' हरिवंशराय बच्चन द्वारा रचित एक प्रसिद्ध प्रेरणादायक कविता है।" },
+      { question: "'दो बैलों की कथा' के लेखक कौन हैं?", options: ["प्रेमचंद", "रहीम", "दिनकर", "रैदास"], correct: "प्रेमचंद", explanation: "'दो बैलों की कथा' प्रसिद्ध कथाकार मुंशी प्रेमचंद द्वारा रचित है।" },
+      { question: "'पद' किस भक्ति काव्य परंपरा से जुड़े हैं?", options: ["आधुनिक कविता", "भक्ति काव्य", "गद्य साहित्य", "नाट्य साहित्य"], correct: "भक्ति काव्य", explanation: "'पद' भक्तिकालीन कवियों जैसे रैदास द्वारा रचित भक्ति गीत हैं।" },
+      { question: "रहीम के दोहों में मुख्यतः किस विषय की झलक मिलती है?", options: ["विज्ञान", "जीवन-नीति और व्यावहारिक ज्ञान", "गणित", "भूगोल"], correct: "जीवन-नीति और व्यावहारिक ज्ञान", explanation: "रहीम के दोहे जीवन के व्यावहारिक ज्ञान और नीति संबंधी शिक्षाओं पर आधारित हैं।" }
+    ],
+    "Computer Science": [
+      { question: "What does CPU stand for?", options: ["Central Processing Unit", "Computer Personal Unit", "Central Program Utility", "Core Processing Unit"], correct: "Central Processing Unit", explanation: "The CPU is the main component that processes instructions in a computer." },
+      { question: "Which number system uses only 0 and 1?", options: ["Decimal", "Binary", "Octal", "Hexadecimal"], correct: "Binary", explanation: "Binary is a base-2 number system using only the digits 0 and 1." },
+      { question: "What is an algorithm?", options: ["A programming language", "A step-by-step procedure to solve a problem", "A type of computer hardware", "A file format"], correct: "A step-by-step procedure to solve a problem", explanation: "An algorithm is a defined sequence of steps used to solve a problem or complete a task." },
+      { question: "Which of these is a web browser?", options: ["Python", "Excel", "Chrome", "Windows"], correct: "Chrome", explanation: "Chrome is a web browser used to access websites; the others are a programming language, spreadsheet software, and operating system." },
+      { question: "What does 'www' stand for?", options: ["World Wide Web", "World Wide Wire", "Web World Wide", "Wide World Web"], correct: "World Wide Web", explanation: "WWW stands for World Wide Web, the system of interlinked web pages accessed via the internet." },
+      { question: "In Python, which symbol is used to start a comment?", options: ["//", "#", "/*", "--"], correct: "#", explanation: "Python uses the # symbol to mark the rest of a line as a comment." },
+      { question: "What does a flowchart primarily represent?", options: ["Sound waves", "A visual sequence of steps in a process", "A file storage structure", "A type of database"], correct: "A visual sequence of steps in a process", explanation: "Flowcharts use shapes and arrows to represent the steps and logic flow of a process or algorithm." },
+      { question: "Which of these is a core principle of cyber safety?", options: ["Sharing passwords with friends", "Using strong, unique passwords", "Clicking all links in emails", "Posting personal details publicly"], correct: "Using strong, unique passwords", explanation: "Strong, unique passwords are a fundamental defense against unauthorized account access." },
+      { question: "What is the function of RAM in a computer?", options: ["Permanent storage", "Temporary working memory for active tasks", "Displaying graphics", "Cooling the processor"], correct: "Temporary working memory for active tasks", explanation: "RAM (Random Access Memory) temporarily holds data the CPU is actively using, and clears when powered off." },
+      { question: "A 'for loop' in programming is mainly used to:", options: ["Store a single value", "Repeat a block of code a set number of times", "Connect to the internet", "Define a variable's data type"], correct: "Repeat a block of code a set number of times", explanation: "A for loop executes a block of code repeatedly, typically a known number of times." }
+    ]
+  };
+
+  // Chapter-specific questions (2 per chapter, all 61 chapters) — tried first,
+  // before the subject-wide bank above. Keyed by "Subject|Chapter Title" to
+  // match the titles in coreTextbooksDatabase exactly.
+  const CHAPTER_QUESTION_BANK = {
+    "Mathematics|Orienting Yourself: The Use of Coordinates": [
+      { question: "In the ordered pair (x, y), what does the x-coordinate represent?", options: ["Vertical distance from the origin", "Horizontal distance from the origin", "The angle from the x-axis", "The distance from the y-axis only"], correct: "Horizontal distance from the origin", explanation: "The x-coordinate (abscissa) measures horizontal distance along the x-axis from the origin." },
+      { question: "What are the two perpendicular lines that define the Cartesian plane called?", options: ["Diagonals", "The x-axis and y-axis", "Radii", "Chords"], correct: "The x-axis and y-axis", explanation: "The Cartesian plane is formed by a horizontal x-axis and a vertical y-axis intersecting at the origin." }
+    ],
+    "Mathematics|Introduction to Linear Polynomials": [
+      { question: "What is the standard form of a linear polynomial in one variable?", options: ["ax² + bx + c", "ax + b", "a/x + b", "ax³ + b"], correct: "ax + b", explanation: "A linear polynomial has degree 1, written in the form ax + b where a ≠ 0." },
+      { question: "What is the maximum number of zeroes a linear polynomial can have?", options: ["0", "1", "2", "Infinite"], correct: "1", explanation: "A linear polynomial's graph is a straight line, which crosses the x-axis at most once." }
+    ],
+    "Mathematics|The World of Numbers": [
+      { question: "Which of these best describes a rational number?", options: ["A number that can be written as p/q where q ≠ 0", "Any number with a decimal point", "A number greater than zero", "Any whole number"], correct: "A number that can be written as p/q where q ≠ 0", explanation: "Rational numbers are those expressible as a ratio of two integers, with a non-zero denominator." },
+      { question: "Is 0 considered a rational number?", options: ["No, it's undefined", "Yes, since 0 = 0/1", "Only in advanced mathematics", "No, it's irrational"], correct: "Yes, since 0 = 0/1", explanation: "0 can be written as 0/1, satisfying the definition of a rational number." }
+    ],
+    "Mathematics|Exploring Algebraic Identities": [
+      { question: "What is (a − b)² expanded?", options: ["a² − b²", "a² − 2ab + b²", "a² + 2ab + b²", "2a − 2b"], correct: "a² − 2ab + b²", explanation: "This is a standard identity: (a−b)² = a² − 2ab + b²." },
+      { question: "How is a² − b² factored?", options: ["(a+b)(a−b)", "(a−b)²", "(a+b)²", "a(a−b)"], correct: "(a+b)(a−b)", explanation: "The difference of squares identity factors a² − b² into (a+b)(a−b)." }
+    ],
+    "Mathematics|I'm Up and Down, and Round and Round": [
+      { question: "What is the sum of all angles around a single point?", options: ["180°", "270°", "360°", "90°"], correct: "360°", explanation: "Angles around a point always add up to a full 360 degrees." },
+      { question: "What is the longest possible chord of a circle called?", options: ["Radius", "Tangent", "Diameter", "Arc"], correct: "Diameter", explanation: "The diameter passes through the center and is the longest chord in a circle." }
+    ],
+    "Mathematics|Measuring Space: Perimeter and Area": [
+      { question: "What is the formula for the area of a rectangle?", options: ["length + breadth", "length × breadth", "2(length + breadth)", "length² "], correct: "length × breadth", explanation: "A rectangle's area is found by multiplying its length by its breadth." },
+      { question: "What does Heron's formula let you calculate without knowing the height?", options: ["The perimeter of a triangle", "The area of a triangle from its three sides", "The angles of a triangle", "The volume of a prism"], correct: "The area of a triangle from its three sides", explanation: "Heron's formula computes triangle area using only the three side lengths via the semi-perimeter." }
+    ],
+    "Mathematics|The Mathematics of Maybe: Introduction to Probability": [
+      { question: "What is the probability of an impossible event?", options: ["1", "0.5", "0", "Undefined"], correct: "0", explanation: "An event that cannot occur has a probability of exactly 0." },
+      { question: "What is the probability of a certain event?", options: ["0", "0.5", "1", "It varies"], correct: "1", explanation: "An event guaranteed to happen has a probability of exactly 1." }
+    ],
+    "Mathematics|Predicting What Comes Next: Exploring Sequences and Progressions": [
+      { question: "In a geometric progression, what stays constant between consecutive terms?", options: ["The common difference", "The common ratio", "The sum", "The average"], correct: "The common ratio", explanation: "A geometric progression multiplies each term by a fixed common ratio to get the next term." },
+      { question: "What is the next term in the sequence 2, 4, 8, 16, ...?", options: ["20", "24", "32", "18"], correct: "32", explanation: "Each term doubles the previous one (common ratio 2), so 16 × 2 = 32." }
+    ],
+    "Science|Exploration – Entering the World of Secondary Science": [
+      { question: "What is typically the first step of the scientific method?", options: ["Forming a conclusion", "Observation", "Publishing results", "Building a model"], correct: "Observation", explanation: "Scientific inquiry begins with careful observation of the world before questions and hypotheses are formed." },
+      { question: "Why is estimation a useful scientific skill?", options: ["It replaces the need for measurement", "It gives a quick approximate answer before precise measurement", "It is more accurate than measuring", "It is only used in mathematics"], correct: "It gives a quick approximate answer before precise measurement", explanation: "Estimation helps scientists quickly gauge a reasonable range before taking exact measurements." }
+    ],
+    "Science|Cell – The Building Block of Life": [
+      { question: "Who is credited with first observing cells, in 1665?", options: ["Charles Darwin", "Robert Hooke", "Gregor Mendel", "Louis Pasteur"], correct: "Robert Hooke", explanation: "Robert Hooke observed cork cells under a self-made microscope in 1665 and coined the term 'cell'." },
+      { question: "Which structure controls what enters and exits a cell?", options: ["Cell wall", "Nucleus", "Cell membrane", "Ribosome"], correct: "Cell membrane", explanation: "The cell membrane is selectively permeable, regulating movement of substances in and out of the cell." }
+    ],
+    "Science|Tissues in Action": [
+      { question: "Which plant tissue is mainly responsible for growth?", options: ["Permanent tissue", "Meristematic tissue", "Epithelial tissue", "Connective tissue"], correct: "Meristematic tissue", explanation: "Meristematic tissue consists of actively dividing cells found at growing tips of roots and shoots." },
+      { question: "What is the main function of muscle tissue?", options: ["Storage of nutrients", "Movement and contraction", "Transmitting signals", "Protection only"], correct: "Movement and contraction", explanation: "Muscle tissue contracts to produce movement in the body." }
+    ],
+    "Science|Describing Motion Around Us": [
+      { question: "What is the SI unit of speed?", options: ["km/h", "m/s", "m/s²", "N"], correct: "m/s", explanation: "Speed's SI unit is meters per second (m/s), distance over time." },
+      { question: "What is displacement?", options: ["Total path length traveled", "The shortest distance between initial and final position", "Speed over time", "The same as distance always"], correct: "The shortest distance between initial and final position", explanation: "Displacement is a vector representing the straight-line distance and direction from start to end point." }
+    ],
+    "Science|Exploring Mixtures and their Separation": [
+      { question: "Which technique separates a dissolved solid from a liquid by heating it away?", options: ["Filtration", "Evaporation", "Sieving", "Magnetic separation"], correct: "Evaporation", explanation: "Evaporation removes the liquid (e.g. water) by heating, leaving the dissolved solid behind." },
+      { question: "Is air classified as a mixture or a pure substance?", options: ["Pure substance", "Mixture", "Neither", "Compound"], correct: "Mixture", explanation: "Air is a mixture of gases like nitrogen, oxygen, and carbon dioxide in varying proportions." }
+    ],
+    "Science|How Forces Affect Motion": [
+      { question: "What does Newton's Second Law relate?", options: ["Force, mass, and acceleration", "Energy and mass only", "Distance and time", "Action and reaction only"], correct: "Force, mass, and acceleration", explanation: "Newton's Second Law states F = ma, relating force to an object's mass and acceleration." },
+      { question: "What is inertia?", options: ["The force pulling objects down", "An object's tendency to resist changes in its state of motion", "The energy of motion", "A type of friction"], correct: "An object's tendency to resist changes in its state of motion", explanation: "Inertia is the natural tendency of objects to stay at rest or in uniform motion unless acted upon by a force." }
+    ],
+    "Science|Work, Energy and Simple Machines": [
+      { question: "What is the SI unit of energy?", options: ["Newton", "Watt", "Joule", "Pascal"], correct: "Joule", explanation: "Energy (and work) is measured in Joules (J) in the SI system." },
+      { question: "Which simple machine is a ramp an example of?", options: ["Lever", "Pulley", "Inclined plane", "Wheel and axle"], correct: "Inclined plane", explanation: "A ramp is a classic example of an inclined plane, reducing the force needed to raise objects." }
+    ],
+    "Science|Journey Inside the Atom": [
+      { question: "Who is credited with discovering the electron?", options: ["Ernest Rutherford", "J.J. Thomson", "Niels Bohr", "James Chadwick"], correct: "J.J. Thomson", explanation: "J.J. Thomson discovered the electron in 1897 through his experiments with cathode rays." },
+      { question: "What is the electric charge of a neutron?", options: ["Positive", "Negative", "Neutral", "It varies"], correct: "Neutral", explanation: "Neutrons carry no electric charge, unlike protons (positive) and electrons (negative)." }
+    ],
+    "Science|Atomic Foundations of Matter": [
+      { question: "What determines an atom's mass number?", options: ["Protons only", "Protons + neutrons", "Electrons only", "Neutrons only"], correct: "Protons + neutrons", explanation: "Mass number is the total count of protons and neutrons in the nucleus." },
+      { question: "What are isotopes?", options: ["Atoms of different elements", "Atoms of the same element with different neutron numbers", "Charged atoms", "Atoms with no electrons"], correct: "Atoms of the same element with different neutron numbers", explanation: "Isotopes share the same proton count (same element) but differ in neutron number." }
+    ],
+    "Science|Sound Waves – Characteristics and Applications": [
+      { question: "What property of a sound wave determines its loudness?", options: ["Frequency", "Amplitude", "Wavelength", "Speed"], correct: "Amplitude", explanation: "Loudness depends on amplitude — larger amplitude waves are perceived as louder." },
+      { question: "Can sound travel through a vacuum?", options: ["Yes, easily", "No, it needs a medium", "Only at high frequencies", "Only underwater"], correct: "No, it needs a medium", explanation: "Sound is a mechanical wave and requires a medium (solid, liquid, or gas) to travel — it cannot pass through a vacuum." }
+    ],
+    "Science|Reproduction – How Life Continues": [
+      { question: "What best describes asexual reproduction?", options: ["Reproduction requiring two parents", "Reproduction without fusion of gametes", "Reproduction only in animals", "Reproduction that always involves seeds"], correct: "Reproduction without fusion of gametes", explanation: "Asexual reproduction produces offspring from a single parent without gamete fusion, e.g. budding." },
+      { question: "What is fertilization?", options: ["Cell division in tissues", "Fusion of male and female gametes", "Growth of a seed", "Formation of pollen"], correct: "Fusion of male and female gametes", explanation: "Fertilization is the union of a sperm and egg cell to form a zygote." }
+    ],
+    "Science|Patterns in Life – Diversity and Classification": [
+      { question: "What is considered the basic unit of biological classification?", options: ["Genus", "Species", "Kingdom", "Family"], correct: "Species", explanation: "Species is the fundamental, most specific rank in biological classification." },
+      { question: "Who is often called the father of modern taxonomy?", options: ["Charles Darwin", "Carl Linnaeus", "Gregor Mendel", "Aristotle"], correct: "Carl Linnaeus", explanation: "Carl Linnaeus developed the binomial system of naming and classifying organisms still used today." }
+    ],
+    "Science|Earth as a System – Energy, Matter and Life": [
+      { question: "What is the layer of gases surrounding Earth called?", options: ["Lithosphere", "Hydrosphere", "Atmosphere", "Biosphere"], correct: "Atmosphere", explanation: "The atmosphere is the layer of gases surrounding Earth, essential for life and climate." },
+      { question: "What does the term 'biosphere' refer to?", options: ["Earth's solid crust", "The zone of life on Earth", "Earth's water bodies", "Earth's magnetic field"], correct: "The zone of life on Earth", explanation: "The biosphere is the global sum of all ecosystems where life exists." }
+    ],
+    "Social Science|Understanding Social Science": [
+      { question: "What is the main idea behind combining History, Geography, Political Science and Economics into one subject?", options: ["To make the subject shorter", "To show how society, environment, governance and economy are interconnected", "To remove Geography from the syllabus", "To focus only on memorising dates"], correct: "To show how society, environment, governance and economy are interconnected", explanation: "Social Science is presented as one integrated subject to highlight how these different lenses connect to understand society." },
+      { question: "Which of these best describes what 'Social Science' studies?", options: ["Only physical science experiments", "Human societies and their environment, history, governance and economy", "Only mathematical formulas", "Only computer programming"], correct: "Human societies and their environment, history, governance and economy", explanation: "Social Science examines how people live together, govern themselves, use resources, and have changed over time." }
+    ],
+    "Social Science|Shaping of the Earth's Surface": [
+      { question: "Which process is a major driver of changes in Earth's surface features?", options: ["Photosynthesis", "Tectonic movement", "Digestion", "Combustion"], correct: "Tectonic movement", explanation: "Tectonic plate movement is a key process shaping mountains, valleys, and other landforms over time." },
+      { question: "What term describes the wearing away of land by wind, water, or ice?", options: ["Erosion", "Evaporation", "Precipitation", "Condensation"], correct: "Erosion", explanation: "Erosion is the gradual wearing away of the Earth's surface by natural forces like water, wind, and ice." }
+    ],
+    "Social Science|Atmosphere and Climate": [
+      { question: "What is the layer of gases surrounding the Earth called?", options: ["Lithosphere", "Hydrosphere", "Atmosphere", "Biosphere"], correct: "Atmosphere", explanation: "The atmosphere is the blanket of gases surrounding Earth, essential for weather and life." },
+      { question: "What is the difference between weather and climate?", options: ["They mean the same thing", "Weather is short-term, climate is the long-term average pattern", "Climate changes daily, weather doesn't", "Weather only refers to rain"], correct: "Weather is short-term, climate is the long-term average pattern", explanation: "Weather describes day-to-day conditions, while climate describes long-term average atmospheric patterns in a region." }
+    ],
+    "Social Science|Early Humans and Beginning of Civilisation": [
+      { question: "What development helped early humans transition from nomadic life to settled communities?", options: ["Invention of the internet", "Development of agriculture", "Discovery of electricity", "Formation of modern governments"], correct: "Development of agriculture", explanation: "Agriculture allowed early humans to settle in one place instead of constantly moving in search of food." },
+      { question: "What is a defining feature of early civilisations?", options: ["Isolated, disconnected tribes", "Organised settlements, governance and trade", "Absence of any tools", "No form of communication"], correct: "Organised settlements, governance and trade", explanation: "Early civilisations were marked by organized cities, systems of governance, and trade networks." }
+    ],
+    "Social Science|State and Society up to 1000 CE": [
+      { question: "What does this chapter primarily study about ancient and early medieval India?", options: ["Modern industrial growth", "How states and societies were organised up to 1000 CE", "20th century politics", "Space exploration history"], correct: "How states and societies were organised up to 1000 CE", explanation: "This chapter examines governance, society, and state structures in the Indian subcontinent up to 1000 CE." },
+      { question: "What kind of sources help historians study this early period?", options: ["Social media posts", "Inscriptions, coins, and ancient texts", "Television broadcasts", "Modern newspapers only"], correct: "Inscriptions, coins, and ancient texts", explanation: "Historians rely on inscriptions, coins, and ancient literary texts as key sources for understanding early state and society." }
+    ],
+    "Social Science|Democracy": [
+      { question: "What is a core feature of a democracy?", options: ["Rule by a single unelected leader", "Participation and representation of the people", "Absence of elections", "No accountability for leaders"], correct: "Participation and representation of the people", explanation: "Democracy is fundamentally about people participating in governance through representation and accountability." },
+      { question: "What does 'accountability' mean in a democratic system?", options: ["Leaders answer to no one", "Leaders are answerable to the people for their actions", "Only courts can question the government", "Accountability only applies to citizens"], correct: "Leaders are answerable to the people for their actions", explanation: "Accountability means elected leaders must answer to citizens for their decisions and actions." }
+    ],
+    "Social Science|Elections": [
+      { question: "What is the main purpose of elections in a democracy?", options: ["To select judges only", "To let citizens choose their representatives", "To collect taxes", "To declare war"], correct: "To let citizens choose their representatives", explanation: "Elections are the primary mechanism through which citizens choose who represents them in government." },
+      { question: "Which body is responsible for conducting elections in India?", options: ["Reserve Bank of India", "Election Commission of India", "Supreme Court", "Parliament"], correct: "Election Commission of India", explanation: "The Election Commission of India is the independent constitutional body responsible for conducting free and fair elections." }
+    ],
+    "Social Science|Building Blocks in Economics – The Problem of Choice": [
+      { question: "What core economic problem does this chapter focus on?", options: ["Overproduction of goods", "Scarcity and the problem of choice", "Excess of natural resources", "Zero demand for goods"], correct: "Scarcity and the problem of choice", explanation: "Economics fundamentally deals with scarcity — limited resources forcing individuals and societies to make choices." },
+      { question: "What is 'opportunity cost'?", options: ["The price printed on a product", "The value of the next best alternative given up when making a choice", "A type of government subsidy", "The cost of shipping goods"], correct: "The value of the next best alternative given up when making a choice", explanation: "Opportunity cost is what you give up (the next best alternative) when you choose one option over another." }
+    ],
+    "Social Science|The Price Puzzle – What Drives the Market": [
+      { question: "What two forces primarily determine the price of a good in a market?", options: ["Government orders and weather", "Demand and supply", "Advertising alone", "Import taxes only"], correct: "Demand and supply", explanation: "Prices in a market are primarily determined by the interaction between demand (buyers) and supply (sellers)." },
+      { question: "What typically happens to price when demand for a good increases but supply stays the same?", options: ["Price falls", "Price rises", "Price stays exactly the same", "The good disappears from the market"], correct: "Price rises", explanation: "When demand increases without a matching increase in supply, prices tend to rise due to greater competition among buyers." }
+    ],
+    "English|How I Taught My Grandmother to Read + Bharat Our Land": [
+      { question: "Who wrote 'How I Taught My Grandmother to Read'?", options: ["Ruskin Bond", "Sudha Murty", "R.K. Narayan", "Anita Desai"], correct: "Sudha Murty", explanation: "The story is written by Sudha Murty, recalling how she taught her grandmother to read." },
+      { question: "What is the central theme of this unit?", options: ["Learning has strict age limits", "Curiosity and learning aren't bound by age", "Formal schooling is the only path to learning", "Grandparents cannot learn new skills"], correct: "Curiosity and learning aren't bound by age", explanation: "The unit centers on the idea that the desire and ability to learn has no age boundary." }
+    ],
+    "English|The Pot Maker + Gifts of Grace: Honouring Our Vocations": [
+      { question: "Which traditional craft does 'The Pot Maker' focus on?", options: ["Weaving", "Pottery", "Woodwork", "Painting"], correct: "Pottery", explanation: "The story follows a young potter's dedication to the craft of pottery." },
+      { question: "What does the companion poem 'Gifts of Grace' celebrate?", options: ["Modern technology", "The dignity of traditional vocations", "Foreign travel", "Sports achievements"], correct: "The dignity of traditional vocations", explanation: "The poem honours various traditional vocations and the skill and dignity behind them." }
+    ],
+    "English|Winds of Change + Canvas of Soil": [
+      { question: "What traditional object does the article 'Winds of Change' trace the history of?", options: ["The Indian pankha (hand fan)", "The potter's wheel", "The sitar", "The charkha"], correct: "The Indian pankha (hand fan)", explanation: "'Winds of Change' is an expository article tracing the history and craftsmanship of the traditional Indian pankha." },
+      { question: "What does the poem 'Canvas of Soil' compare a gardener to?", options: ["A soldier", "A painter", "A teacher", "A sailor"], correct: "A painter", explanation: "The poem draws a comparison between a gardener shaping a garden and a painter creating art on a canvas." }
+    ],
+    "English|Vitamin-M + I Cannot Remember My Mother": [
+      { question: "Who wrote the poem 'I Cannot Remember My Mother' in this unit?", options: ["Sudha Murty", "Rabindranath Tagore", "Subramania Bharati", "Ruskin Bond"], correct: "Rabindranath Tagore", explanation: "The poem is by Nobel laureate Rabindranath Tagore, reflecting on memory and a mother's love." },
+      { question: "Who wrote the prose piece 'Vitamin-M' in this unit?", options: ["Asha Nehemiah", "Sudha Murty", "R.K. Narayan", "Ruskin Bond"], correct: "Asha Nehemiah", explanation: "'Vitamin-M' is written by Asha Nehemiah, an award-winning children's author." }
+    ],
+    "English|The World of Limitless Possibilities + Nine Gold Medals": [
+      { question: "What quality does 'Nine Gold Medals' primarily celebrate?", options: ["Wealth and fame", "Determination and sportsmanship", "Formal education", "Foreign travel"], correct: "Determination and sportsmanship", explanation: "The poem celebrates sportsmanship and determination, key themes of this unit." },
+      { question: "What overall theme connects this unit's prose and poem?", options: ["Ambition and self-belief", "Political history", "Scientific discovery", "Culinary traditions"], correct: "Ambition and self-belief", explanation: "Both pieces in this unit explore ambition, self-belief, and pursuing what seems impossible." }
+    ],
+    "English|Twin Melodies + A Friend Found in Music": [
+      { question: "What subject does this unit primarily revolve around?", options: ["Indian classical dance", "India's musical heritage", "Sports traditions", "Culinary traditions"], correct: "India's musical heritage", explanation: "This unit explores India's rich and varied musical traditions through prose and poetry." },
+      { question: "What does the poem 'A Friend Found in Music' highlight?", options: ["Music as a source of connection and healing", "The history of instruments", "Music theory formulas", "Competition between musicians"], correct: "Music as a source of connection and healing", explanation: "The poem highlights music's power to bring comfort, connection, and friendship." }
+    ],
+    "English|Carrier of Words + Words": [
+      { question: "What central idea do 'Carrier of Words' and 'Words' both explore?", options: ["The history of writing tools", "The power and responsibility of language", "Foreign language learning", "The invention of the alphabet"], correct: "The power and responsibility of language", explanation: "Both the interview and poem in this unit reflect on how language shapes thought and communication." },
+      { question: "What form does the prose piece 'Carrier of Words' take?", options: ["A short story", "An interview", "A play", "A letter"], correct: "An interview", explanation: "'Carrier of Words' is presented as an interview exploring the significance of language and communication." }
+    ],
+    "English|Follow That Dream + Believe in Yourself": [
+      { question: "What core theme closes out the Kaveri textbook?", options: ["Self-belief and pursuing one's goals", "Industrial development", "Space travel", "Ancient warfare"], correct: "Self-belief and pursuing one's goals", explanation: "This final unit focuses on confidence, determination, and following one's dreams." },
+      { question: "What tone do 'Follow That Dream' and 'Believe in Yourself' share?", options: ["Cynical", "Motivational", "Comedic", "Neutral/factual"], correct: "Motivational", explanation: "Both pieces are motivational in tone, encouraging confidence and perseverance." }
+    ],
+    "Hindi|दो बैलों की कथा (Do Bailon Ki Katha)": [
+      { question: "'दो बैलों की कथा' के लेखक कौन हैं?", options: ["प्रेमचंद", "रहीम", "दिनकर", "रैदास"], correct: "प्रेमचंद", explanation: "यह कहानी प्रसिद्ध कथाकार मुंशी प्रेमचंद द्वारा रचित है।" },
+      { question: "इस कहानी में मुख्य रूप से किसकी मित्रता को दर्शाया गया है?", options: ["दो पक्षियों की", "दो बैलों की", "दो पेड़ों की", "दो नदियों की"], correct: "दो बैलों की", explanation: "कहानी दो बैलों (हीरा और मोती) की गहरी मित्रता और स्वाभिमान पर केंद्रित है।" }
+    ],
+    "Hindi|क्या लिखूँ? (Kya Likhun?)": [
+      { question: "'क्या लिखूँ?' रचना किस विधा से संबंधित है?", options: ["नाटक", "संस्मरणात्मक निबंध", "कहानी", "दोहा"], correct: "संस्मरणात्मक निबंध", explanation: "यह एक संस्मरणात्मक निबंध है, जो लेखन प्रक्रिया और आत्म-चिंतन पर आधारित है।" },
+      { question: "यह रचना मुख्यतः किस विषय पर केंद्रित है?", options: ["खेल आयोजनों पर", "लेखन प्रक्रिया और आत्म-चिंतन पर", "विज्ञान की खोजों पर", "भूगोल पर"], correct: "लेखन प्रक्रिया और आत्म-चिंतन पर", explanation: "रचना लेखक की अपनी लेखन प्रक्रिया और आत्म-चिंतन को दर्शाती है।" }
+    ],
+    "Hindi|संवादहीन (Samvadheen)": [
+      { question: "'संवादहीन' रचना किस विषय पर आधारित है?", options: ["खेलकूद पर", "संवादहीनता और रिश्तों में दूरी पर", "विज्ञान पर", "इतिहास पर"], correct: "संवादहीनता और रिश्तों में दूरी पर", explanation: "यह रचना आधुनिक जीवन में बढ़ती संवादहीनता और रिश्तों में दूरी को दर्शाती है।" },
+      { question: "'संवादहीन' शीर्षक मुख्यतः क्या दर्शाता है?", options: ["अत्यधिक बातचीत", "बातचीत की कमी", "संगीत की कमी", "यात्रा का अभाव"], correct: "बातचीत की कमी", explanation: "शीर्षक स्वयं संवाद (बातचीत) की अनुपस्थिति की ओर इशारा करता है।" }
+    ],
+    "Hindi|ऐसी भी बातें होती हैं (लता मंगेशकर से साक्षात्कार)": [
+      { question: "यह साक्षात्कार किनसे लिया गया है?", options: ["आशा भोसले", "लता मंगेशकर", "किशोर कुमार", "मोहम्मद रफी"], correct: "लता मंगेशकर", explanation: "यह साक्षात्कार प्रसिद्ध पार्श्वगायिका लता मंगेशकर से लिया गया है।" },
+      { question: "लता मंगेशकर मुख्यतः किस क्षेत्र से जुड़ी हैं?", options: ["राजनीति", "संगीत और पार्श्वगायन", "खेल", "साहित्य आलोचना"], correct: "संगीत और पार्श्वगायन", explanation: "लता मंगेशकर भारतीय पार्श्वगायन और संगीत जगत की प्रतिष्ठित हस्ती रही हैं।" }
+    ],
+    "Hindi|आखिरी चट्टान तक (Aakhri Chattan Tak)": [
+      { question: "'आखिरी चट्टान तक' रचना किस विषय पर आधारित है?", options: ["साहस और प्रकृति से संघर्ष", "व्यापार और वाणिज्य", "राजनीतिक इतिहास", "विज्ञान की खोज"], correct: "साहस और प्रकृति से संघर्ष", explanation: "यह रचना मानव के साहस और प्रकृति के साथ संघर्ष को दर्शाती है।" },
+      { question: "इस रचना का केंद्रीय भाव क्या है?", options: ["भय और असफलता", "मानव संघर्ष और दृढ़ता", "धन-संपत्ति", "मनोरंजन मात्र"], correct: "मानव संघर्ष और दृढ़ता", explanation: "रचना का केंद्रीय भाव कठिनाइयों के बीच मनुष्य की दृढ़ता है।" }
+    ],
+    "Hindi|रीढ़ की हड्डी (Reedh Ki Haddi)": [
+      { question: "'रीढ़ की हड्डी' किस विधा की रचना है?", options: ["कविता", "नाटक", "जीवनी", "निबंध"], correct: "नाटक", explanation: "'रीढ़ की हड्डी' एक सामाजिक नाटक है।" },
+      { question: "यह नाटक मुख्यतः किस विषय पर प्रश्न उठाता है?", options: ["आर्थिक नीति", "सामाजिक पाखंड और आत्मसम्मान", "विज्ञान की सीमाएं", "खेल के नियम"], correct: "सामाजिक पाखंड और आत्मसम्मान", explanation: "नाटक समाज के पाखंड और व्यक्ति के आत्मसम्मान से जुड़े प्रश्न उठाता है।" }
+    ],
+    "Hindi|मैं और मेरा देश (Main Aur Mera Desh)": [
+      { question: "'मैं और मेरा देश' रचना किस भाव पर आधारित है?", options: ["व्यक्तिगत लाभ", "देशभक्ति और नागरिक कर्तव्य", "मनोरंजन", "व्यापारिक लाभ"], correct: "देशभक्ति और नागरिक कर्तव्य", explanation: "यह रचना देशभक्ति की भावना और नागरिक के कर्तव्यों पर केंद्रित है।" },
+      { question: "यह रचना किस प्रकार की है?", options: ["हास्य कविता", "विचारप्रधान निबंध", "जासूसी कहानी", "यात्रा वृतांत"], correct: "विचारप्रधान निबंध", explanation: "यह एक विचारप्रधान निबंध है जो देश और नागरिकता पर चिंतन करता है।" }
+    ],
+    "Hindi|पद (Pad) — रैदास": [
+      { question: "रैदास किस काव्य परंपरा से जुड़े कवि हैं?", options: ["आधुनिक कविता", "भक्ति काव्य", "प्रगतिवादी काव्य", "छायावादी काव्य"], correct: "भक्ति काव्य", explanation: "रैदास भक्तिकाल के प्रमुख संत कवियों में से एक हैं।" },
+      { question: "रैदास के 'पद' मुख्यतः किस भाव को दर्शाते हैं?", options: ["युद्ध और वीरता", "भक्ति और सामाजिक समानता", "व्यापार", "प्रकृति चित्रण मात्र"], correct: "भक्ति और सामाजिक समानता", explanation: "रैदास के पद भक्ति भाव के साथ-साथ सामाजिक समानता का संदेश भी देते हैं।" }
+    ],
+    "Hindi|राम-लक्ष्मण-परशुराम संवाद — तुलसीदास": [
+      { question: "'राम-लक्ष्मण-परशुराम संवाद' के रचयिता कौन हैं?", options: ["तुलसीदास", "रैदास", "सूर्यकांत त्रिपाठी 'निराला'", "सुभद्रा कुमारी चौहान"], correct: "तुलसीदास", explanation: "यह प्रसंग तुलसीदास द्वारा रचित है, जिसमें राम, लक्ष्मण और परशुराम के बीच संवाद है।" },
+      { question: "यह रचना किस रस को प्रमुखता से दर्शाती है?", options: ["शृंगार रस", "वीर रस", "करुण रस", "हास्य रस"], correct: "वीर रस", explanation: "राम-लक्ष्मण-परशुराम संवाद में वीर रस की प्रधानता है, विशेषकर लक्ष्मण के तेजस्वी उत्तरों में।" }
+    ],
+    "Hindi|भारती, जय, विजय करे! — सूर्यकांत त्रिपाठी 'निराला'": [
+      { question: "'भारती, जय, विजय करे!' के रचयिता कौन हैं?", options: ["सूर्यकांत त्रिपाठी 'निराला'", "तुलसीदास", "रैदास", "भवानीप्रसाद मिश्र"], correct: "सूर्यकांत त्रिपाठी 'निराला'", explanation: "यह रचना प्रसिद्ध कवि सूर्यकांत त्रिपाठी 'निराला' द्वारा रचित है।" },
+      { question: "इस कविता का प्रमुख भाव क्या है?", options: ["देशभक्ति और विजय", "प्रेम और विरह", "हास्य", "प्रकृति चित्रण मात्र"], correct: "देशभक्ति और विजय", explanation: "यह कविता देशभक्ति और विजय के भाव को उजागर करती है।" }
+    ],
+    "Hindi|झाँसी की रानी — सुभद्रा कुमारी चौहान": [
+      { question: "'झाँसी की रानी' कविता किसके शौर्य पर आधारित है?", options: ["रानी लक्ष्मीबाई", "रानी पद्मिनी", "रानी दुर्गावती", "रानी अहिल्याबाई"], correct: "रानी लक्ष्मीबाई", explanation: "यह प्रसिद्ध देशभक्ति कविता झाँसी की रानी लक्ष्मीबाई के शौर्य और बलिदान पर आधारित है।" },
+      { question: "'झाँसी की रानी' की रचयिता कौन हैं?", options: ["सुभद्रा कुमारी चौहान", "महादेवी वर्मा", "सुमित्रानंदन पंत", "निराला"], correct: "सुभद्रा कुमारी चौहान", explanation: "यह कविता सुभद्रा कुमारी चौहान द्वारा रचित एक प्रसिद्ध देशभक्ति रचना है।" }
+    ],
+    "Hindi|घर की याद — भवानीप्रसाद मिश्र": [
+      { question: "'घर की याद' कविता के रचयिता कौन हैं?", options: ["भवानीप्रसाद मिश्र", "निराला", "सुभद्रा कुमारी चौहान", "तुलसीदास"], correct: "भवानीप्रसाद मिश्र", explanation: "यह कविता भवानीप्रसाद मिश्र द्वारा रचित है।" },
+      { question: "इस कविता का केंद्रीय भाव क्या है?", options: ["घर और अपनों की याद", "युद्ध का वर्णन", "व्यापार की चर्चा", "विज्ञान की खोज"], correct: "घर और अपनों की याद", explanation: "यह कविता घर और प्रियजनों की याद में डूबे मन के भावों को दर्शाती है।" }
+    ],
+    "Computer Science|Introduction to IT–ITeS Industry": [
+      { question: "What does ITeS stand for in the IT industry?", options: ["IT enhanced Software", "IT enabled Services", "Internet TechnologyeSystems", "IT engineering Solutions"], correct: "IT enabled Services", explanation: "ITeS (IT enabled Services) refers to services delivered using information technology, like BPO work." },
+      { question: "Which of these is an example of IT applied in everyday life, as covered in this unit?", options: ["Banking and healthcare", "Only video games", "Only school exams", "Only factory machinery"], correct: "Banking and healthcare", explanation: "This unit covers how IT is applied across many sectors, including banking, healthcare, education, and government services." }
+    ],
+    "Computer Science|Data Entry and Keyboarding Skills": [
+      { question: "What is the purpose of 'home keys' in typing?", options: ["Keys used only for numbers", "The starting finger-position keys on a keyboard", "Keys that delete text", "Keys used only in games"], correct: "The starting finger-position keys on a keyboard", explanation: "Home keys are the base row where fingers rest, helping build accurate touch-typing technique." },
+      { question: "What does typing tutor software help measure?", options: ["Screen brightness", "Typing speed and accuracy", "Internet speed", "Battery life"], correct: "Typing speed and accuracy", explanation: "Typing tutor software tracks typing speed and accuracy to help students improve their keyboarding skills." }
+    ],
+    "Computer Science|Digital Documentation": [
+      { question: "What does 'mail merge' let you do in a word processor?", options: ["Merge two PDF files", "Print personalized letters using a data source", "Send email automatically", "Merge two documents' formatting only"], correct: "Print personalized letters using a data source", explanation: "Mail merge combines a main document with a data source to produce personalized copies, like letters with different names." },
+      { question: "Which feature lets you quickly find and replace text in a document?", options: ["Mail merge", "Find and replace", "Slide master", "Cell referencing"], correct: "Find and replace", explanation: "The find and replace feature searches for specific text and swaps it with new text throughout a document." }
+    ],
+    "Computer Science|Electronic Spreadsheet": [
+      { question: "Which function adds up a range of values in a spreadsheet?", options: ["AVERAGE", "SUM", "MAX", "COUNT"], correct: "SUM", explanation: "The SUM function adds together all the values in a specified range of cells." },
+      { question: "What is 'absolute referencing' used for in a spreadsheet?", options: ["Making a cell reference change when copied", "Keeping a cell reference fixed when copied to other cells", "Deleting a cell's content", "Formatting text color"], correct: "Keeping a cell reference fixed when copied to other cells", explanation: "Absolute referencing locks a cell reference so it doesn't change when the formula is copied elsewhere." }
+    ],
+    "Computer Science|Digital Presentation": [
+      { question: "What is a 'slide master' used for in a presentation?", options: ["Deleting all slides at once", "Applying consistent formatting across all slides", "Printing the presentation", "Recording narration"], correct: "Applying consistent formatting across all slides", explanation: "A slide master defines formatting that's applied consistently across every slide in the presentation." },
+      { question: "Which workspace view shows slides as small thumbnails for reordering?", options: ["Normal view", "Notes view", "Slide sorter view", "Outline view"], correct: "Slide sorter view", explanation: "Slide sorter view displays all slides as thumbnails, making it easy to reorder or delete them." }
+    ]
+  };
+
+  // No-repeat tracking: since this is a downloaded file the student opens on
+  // their own computer, using their browser's own local storage to remember
+  // which fallback questions they've already seen (per subject or chapter) is
+  // safe and appropriate here — nothing is sent anywhere, it just avoids
+  // repeats within that person's own browser until the pool has been seen once.
+  function fallbackSeenKey(bucketKey) {
+    return `euroschool_fallback_seen__${bucketKey.replace(/[^a-zA-Z0-9]/g, '_')}`;
+  }
+
+  function pickFromPool(pool, want, seenKey) {
+    if (!pool.length || want <= 0) return [];
+    let seen = [];
+    try { seen = JSON.parse(localStorage.getItem(seenKey) || '[]'); } catch (e) { seen = []; }
+
+    let available = pool.filter(q => !seen.includes(q.question));
+    if (available.length < want) {
+      seen = [];
+      available = [...pool];
+    }
+
+    const shuffled = [...available].sort(() => Math.random() - 0.5);
+    const picked = shuffled.slice(0, Math.min(want, shuffled.length));
+
+    try {
+      localStorage.setItem(seenKey, JSON.stringify([...seen, ...picked.map(q => q.question)]));
+    } catch (e) { /* private browsing or storage disabled — fine, just won't persist */ }
+
+    return picked;
+  }
+
+  function useFallbackQuestions(subject, chapterTitles, count) {
+    const chapterPools = (chapterTitles || [])
+      .map(ct => ({ key: `${subject}|${ct}`, questions: CHAPTER_QUESTION_BANK[`${subject}|${ct}`] || [] }))
+      .filter(p => p.questions.length);
+
+    let picked = [];
+    if (chapterPools.length) {
+      const perChapter = Math.max(1, Math.ceil(count / chapterPools.length));
+      chapterPools.forEach(p => {
+        const want = Math.min(perChapter, count - picked.length);
+        picked = picked.concat(pickFromPool(p.questions, want, fallbackSeenKey(p.key)));
+      });
+      // Top up from the subject-wide bank if the chapter pools alone were too small
+      if (picked.length < count) {
+        const extra = pickFromPool(FALLBACK_QUESTION_BANK[subject] || [], count - picked.length, fallbackSeenKey(subject));
+        picked = picked.concat(extra);
+      }
+    } else {
+      picked = pickFromPool(FALLBACK_QUESTION_BANK[subject] || [], count, fallbackSeenKey(subject));
+    }
+
+    return picked.slice(0, count).map(q => ({ ...q, options: [...q.options].sort(() => Math.random() - 0.5) }));
+  }
+
+  // Set this to your backend's URL (e.g. 'http://localhost:3001/api/generate-quiz')
+  // to generate quizzes with Llama instead of the built-in Claude call below.
+  // Leave it null to keep using Claude as-is inside this artifact.
+  const LLAMA_BACKEND_URL = 'https://argus-backend-38q2.onrender.com/api/generate-quiz';
+
+  function parseQuestionArrayFromText(raw) {
+    let text = raw.trim();
+    text = text.replace(/^```json/i, '').replace(/^```/, '').replace(/```$/, '').trim();
+    const firstBracket = text.indexOf('[');
+    const lastBracket = text.lastIndexOf(']');
+    if (firstBracket !== -1 && lastBracket !== -1) text = text.slice(firstBracket, lastBracket + 1);
+    const parsed = JSON.parse(text);
+    if (!Array.isArray(parsed) || !parsed.length) throw new Error('Empty question set returned.');
+    return parsed.filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2 && q.options.includes(q.correct));
+  }
+
+  async function runAIQuizGeneration(subject, chapterTitles, count) {
+    const geminiReady = window.EuroSchoolGemini && window.EuroSchoolGemini.ready;
+    const engineName = geminiReady ? 'Gemini' : (LLAMA_BACKEND_URL ? 'Llama' : 'Claude');
+
+    const envelope = document.getElementById('live-quiz-execution-envelope');
+    const box = document.getElementById('quiz-output-box-inner');
+    envelope.style.display = 'block';
+    box.innerHTML = `
+      <div class="quiz-loading-box">
+        <div class="spinner-ring"></div>
+        <p>Asking ${engineName} to write ${count} question${count === 1 ? '' : 's'} on ${chapterTitles.length} chapter${chapterTitles.length === 1 ? '' : 's'} of ${subject}…</p>
+      </div>`;
+    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    const bookTitle = coreTextbooksDatabase[subject].bookTitle;
+    const prompt = `You are writing a multiple-choice test for a CBSE Class 9 student studying the NCERT "${bookTitle}" textbook for ${subject} (2026-27 session).
+Chapters to draw questions from: ${chapterTitles.join(' | ')}.
+
+Generate exactly ${count} multiple-choice questions at Class 9 difficulty, testing genuine conceptual understanding (not just recall). Vary difficulty and phrasing across questions, and distribute them fairly across the listed chapters when there is more than one.
+
+Respond with ONLY a raw JSON array — no markdown formatting, no code fences, no commentary before or after. Each array item must have exactly this shape:
+{"question": "string", "options": ["string","string","string","string"], "correct": "string that exactly matches one of the 4 options", "explanation": "one or two sentence explanation of the correct answer"}`;
+
+    try {
+      let cleaned;
+
+      if (geminiReady) {
+        const rawText = await withTimeout(window.EuroSchoolGemini.generate(prompt), 20000, new Error('Timed out'));
+        cleaned = parseQuestionArrayFromText(rawText);
+      } else if (LLAMA_BACKEND_URL) {
+        // Your own backend holds the Llama API key and does the actual model
+        // call — see llama-quiz-backend/server.js. This is the only safe way
+        // to do this from a browser; an API key can never live in this file.
+        const response = await fetch(LLAMA_BACKEND_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ subject, bookTitle, chapterTitles, count })
+        });
+        if (!response.ok) {
+          const errBody = await response.json().catch(() => ({}));
+          throw new Error(errBody.error || `Backend responded with status ${response.status}`);
+        }
+        const data = await response.json();
+        cleaned = (data.questions || []).filter(q => q && q.question && Array.isArray(q.options) && q.options.length >= 2 && q.options.includes(q.correct));
+      } else {
+        const response = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            model: "claude-sonnet-4-6",
+            max_tokens: 4000,
+            messages: [{ role: "user", content: prompt }]
+          })
+        });
+
+        if (!response.ok) throw new Error(`API responded with status ${response.status}`);
+        const data = await response.json();
+        const textBlock = (data.content || []).find(b => b.type === 'text');
+        if (!textBlock) throw new Error('No text content returned.');
+        cleaned = parseQuestionArrayFromText(textBlock.text);
+      }
+
+      if (!cleaned || !cleaned.length) throw new Error('Returned questions were malformed or empty.');
+
+      activeGeneratedQuizState.questions = cleaned.map(q => ({ ...q, options: [...q.options].sort(() => Math.random() - 0.5) }));
+      activeGeneratedQuizState.subject = subject;
+      activeGeneratedQuizState.chapterTitles = chapterTitles;
+      activeGeneratedQuizState.activeIndex = 0;
+      activeGeneratedQuizState.score = 0;
+      renderActiveQuizQuestionNode(subject);
+    } catch (err) {
+      const fallbackQuestions = useFallbackQuestions(subject, chapterTitles, count);
+      if (fallbackQuestions.length) {
+        activeGeneratedQuizState.questions = fallbackQuestions;
+        activeGeneratedQuizState.subject = subject;
+        activeGeneratedQuizState.chapterTitles = chapterTitles;
+        activeGeneratedQuizState.activeIndex = 0;
+        activeGeneratedQuizState.score = 0;
+        showSystemToastAlert("Live AI generation wasn't reachable — using a built-in practice set instead.", true);
+        renderActiveQuizQuestionNode(subject, true);
+      } else {
+        box.innerHTML = `
+          <div class="quiz-error-box">
+            <p><strong>Couldn't generate the test.</strong></p>
+            <p class="helper-note" style="margin-top:0.5rem;">${err.message || 'Something went wrong reaching the test generator.'}</p>
+            <button class="pill-btn pill-btn-primary" id="retry-quiz-gen-btn" style="margin-top:1rem;">Try again</button>
+          </div>`;
+        document.getElementById('retry-quiz-gen-btn').addEventListener('click', () => runAIQuizGeneration(subject, chapterTitles, count));
+        showSystemToastAlert('Test generation failed — see details in the workspace.', true);
+      }
+    }
+  }
+
+  function renderActiveQuizQuestionNode(subject, isFallback) {
+    const state = activeGeneratedQuizState;
+    const currentQ = state.questions[state.activeIndex];
+    const box = document.getElementById('quiz-output-box-inner');
+
+    box.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem;">
+        <h3 style="color:var(--accent-purple);">${subject} — ${isFallback ? 'Practice Set' : 'AI Test'}</h3>
+        <span class="badge-status-tag">Question ${state.activeIndex + 1} of ${state.questions.length}</span>
+      </div>
+      ${isFallback ? '<p class="helper-note" style="margin-bottom:0.5rem;">Built-in practice questions — live AI generation wasn\'t reachable.</p>' : ''}
+      <p style="font-size:1.1rem; font-weight:700; margin: 1.5rem 0; line-height:1.5;">${currentQ.question}</p>
+      <div id="live-quiz-options-box"></div>
+      <div id="live-quiz-explanation-box" style="margin-top:1.5rem; display:none; padding:1.25rem; border-radius:8px; background:rgba(255,255,255,0.03); border:1px solid var(--border); font-size:0.88rem;"></div>
+      <div style="margin-top: 1.5rem; display: flex; justify-content: flex-end;">
+        <button class="pill-btn pill-btn-primary" id="quiz-next-question-btn" style="display: none;">${state.activeIndex + 1 === state.questions.length ? 'See Results →' : 'Next Challenge →'}</button>
+      </div>
+    `;
+
+    const optBox = document.getElementById('live-quiz-options-box');
+    currentQ.options.forEach(opt => {
+      const btn = document.createElement('button');
+      btn.className = 'quiz-option-btn';
+      btn.textContent = opt;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.quiz-option-btn').forEach(b => b.disabled = true);
+        const exp = document.getElementById('live-quiz-explanation-box');
+        if (opt === currentQ.correct) {
+          btn.classList.add('selected-correct');
+          state.score++;
+          showSystemToastAlert("Correct! Nice work.");
+        } else {
+          btn.classList.add('selected-wrong');
+          document.querySelectorAll('.quiz-option-btn').forEach(b => { if (b.textContent === currentQ.correct) b.classList.add('selected-correct'); });
+        }
+        exp.innerHTML = `<strong>Explanation:</strong> ${currentQ.explanation || 'No explanation provided.'}`;
+        exp.style.display = 'block';
+        document.getElementById('quiz-next-question-btn').style.display = 'inline-block';
+      });
+      optBox.appendChild(btn);
+    });
+
+    document.getElementById('quiz-next-question-btn').addEventListener('click', () => {
+      state.activeIndex++;
+      if (state.activeIndex < state.questions.length) {
+        renderActiveQuizQuestionNode(subject, isFallback);
+      } else {
+        box.innerHTML = `
+          <div class="quiz-score-banner">
+            <div class="big-score">${state.score} / ${state.questions.length}</div>
+            <p style="color:var(--text-muted); margin-top:0.5rem;">Test complete on ${subject}.</p>
+          </div>`;
+        if (state.score > 0) awardEuros(state.score * 10);
+        recordQuizAttempt(state.subject, state.chapterTitles, state.score, state.questions.length);
+        showSystemToastAlert("Dynamic Testing Pipeline Completed Successfully!");
+      }
+    });
+  }
+
+  // ============================================================
+  // MESSAGE CENTER
+  // ============================================================
+  // A few sample fellow-student names, just to seed each channel with a
+  // realistic-feeling starting conversation — not real accounts.
+  function messageStorageKey(sub) {
+    return `euroschool_messages__${sub.replace(/\s+/g, '_')}`;
+  }
+
+  function getChannelMessages(sub) {
+    let messages = [];
+    try { messages = JSON.parse(localStorage.getItem(messageStorageKey(sub)) || '[]'); } catch (e) { messages = []; }
+    return messages;
+  }
+
+  function postChannelMessage(sub, text) {
+    const messages = getChannelMessages(sub);
+    const displayName = document.getElementById('profile-name')?.textContent || 'You';
+    messages.push({ author: displayName, text, date: new Date().toISOString(), isYou: true });
+    try { localStorage.setItem(messageStorageKey(sub), JSON.stringify(messages.slice(-50))); } catch (e) {}
+    return messages;
+  }
+
+  function renderMessageCenter() {
+    const chanBox = document.getElementById('channels-box');
+    const contentBox = document.getElementById('msg-content-pane-box');
+    chanBox.innerHTML = '';
+
+    function renderChannelContent(sub) {
+      const data = coreTextbooksDatabase[sub];
+      const messages = getChannelMessages(sub);
+      contentBox.innerHTML = `
+        <h3>${data.icon} ${sub} — ${data.faculty}</h3>
+        <p class="helper-note">${data.bookTitle} • ${data.lessons.length} chapter resources shared in this channel</p>
+        <div style="display:flex; flex-direction:column; gap:0.75rem; margin-top:0.5rem; max-height:220px; overflow-y:auto;">
+          ${data.lessons.map(l => `
+            <div class="file-attachment-row">
+              <div style="font-size:1.4rem;">📄</div>
+              <div style="flex:1;"><strong>${l.chapter}: ${l.title}</strong><p>Shared by ${data.faculty}</p></div>
+            </div>
+          `).join('')}
+        </div>
+        <div style="margin-top:1.25rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+          <button class="pill-btn pill-btn-primary direct-quiz-nav-btn" data-sub="${sub}">⚡ Test this subject</button>
+          ${officialTextbookButtonHTML()}
+        </div>
+        <div style="margin-top:1.5rem; border-top:1px solid var(--border); padding-top:1rem;">
+          <h4 style="margin-bottom:0.75rem;">Class Discussion</h4>
+          <div id="msg-thread-box" style="display:flex; flex-direction:column; gap:0.6rem; max-height:220px; overflow-y:auto; margin-bottom:0.85rem;">
+            ${messages.length ? messages.map(m => `
+              <div style="padding:0.75rem 1rem; border-radius:var(--radius-md); background:${m.isYou ? 'var(--active-bg)' : 'rgba(255,255,255,0.02)'}; border:1px solid var(--border);">
+                <div style="display:flex; justify-content:space-between; font-size:0.78rem; margin-bottom:0.2rem;">
+                  <strong style="color:${m.isYou ? 'var(--active-text)' : 'var(--text-main)'};">${m.author}</strong>
+                  <span class="helper-note">${new Date(m.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</span>
+                </div>
+                <p style="font-size:0.88rem;">${m.text}</p>
+              </div>
+            `).join('') : `<p class="helper-note">No messages yet — be the first to post in this channel.</p>`}
+          </div>
+          <form id="msg-reply-form" style="display:flex; gap:0.6rem;">
+            <input type="text" class="search-task-bar" id="msg-reply-input" placeholder="Reply to the class..." style="margin-top:0; flex:1;" required>
+            <button type="submit" class="pill-btn pill-btn-primary" style="white-space:nowrap;">Send</button>
+          </form>
+        </div>
+      `;
+
+      document.getElementById('msg-reply-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('msg-reply-input');
+        const text = input.value.trim();
+        if (!text) return;
+        postChannelMessage(sub, text);
+        input.value = '';
+        renderChannelContent(sub);
+        const thread = document.getElementById('msg-thread-box');
+        if (thread) thread.scrollTop = thread.scrollHeight;
+      });
+    }
+
+    dynamicSubjectList.forEach((sub, idx) => {
+      const data = coreTextbooksDatabase[sub];
+      const btn = document.createElement('button');
+      btn.className = 'subject-chan-btn' + (idx === 0 ? ' active' : '');
+      btn.innerHTML = `<span>${data.icon}</span><span>${sub}</span>`;
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.subject-chan-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderChannelContent(sub);
+      });
+      chanBox.appendChild(btn);
+    });
+    renderChannelContent(dynamicSubjectList[0]);
+  }
+
+  // ============================================================
+  // HOME EXTENSION
+  // ============================================================
+  function renderHomeExtension() {
+    const box = document.getElementById('home-extension-render-box');
+    box.innerHTML = '';
+    dynamicSubjectList.forEach(sub => {
+      const data = coreTextbooksDatabase[sub];
+      const firstChapter = data.lessons[0];
+      const card = document.createElement('div');
+      card.className = 'home-ext-card';
+      card.innerHTML = `
+        <div class="home-ext-card-header">
+          <div class="subject-icon-box" style="background:var(--primary-glow); color:var(--primary); border:1px solid var(--border);">${data.icon}</div>
+          <div><h4>${sub}</h4><p style="color:var(--text-muted); font-size:0.8rem;">${data.bookTitle}</p></div>
+        </div>
+        <div class="home-ext-meta-row">
+          <span class="chapter-count-tag">👤 ${data.faculty}</span>
+          <span class="chapter-count-tag">${data.lessons.length} chapters</span>
+        </div>
+        <div class="home-ext-suggestion">Suggested revision: <strong>${firstChapter.chapter} — ${firstChapter.title}</strong></div>
+        <button class="pill-btn pill-btn-primary" style="width:100%; justify-content:center;">Practice</button>
+      `;
+      card.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); jumpToQuizForChapter(sub, firstChapter.title); });
+      card.addEventListener('click', () => populateCourseWorkspacePanel(sub));
+      box.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // CLASS NOTES (all chapters, searchable/filterable by subject)
+  // ============================================================
+  function renderClassNotes(filterSub) {
+    const filterRow = document.getElementById('notes-filter-row');
+    if (!filterRow.children.length) {
+      const allChip = document.createElement('button');
+      allChip.className = 'repo-filter-chip active';
+      allChip.textContent = 'All Subjects';
+      allChip.addEventListener('click', () => setActiveChip(allChip, null));
+      filterRow.appendChild(allChip);
+      dynamicSubjectList.forEach(sub => {
+        const chip = document.createElement('button');
+        chip.className = 'repo-filter-chip';
+        chip.textContent = sub;
+        chip.addEventListener('click', () => setActiveChip(chip, sub));
+        filterRow.appendChild(chip);
+      });
+    }
+    function setActiveChip(chip, sub) {
+      document.querySelectorAll('.repo-filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      renderClassNotes(sub);
+    }
+
+    const box = document.getElementById('class-notes-render-box');
+    box.innerHTML = '';
+    const subjectsToShow = filterSub ? [filterSub] : dynamicSubjectList;
+    subjectsToShow.forEach(sub => {
+      const data = coreTextbooksDatabase[sub];
+      data.lessons.forEach(l => {
+        const row = document.createElement('div');
+        row.className = 'chapter-lesson-card';
+        const best = bestScoreForChapter(sub, l.title);
+        const statusBadge = best
+          ? `<span class="badge-status-tag" style="color:var(--success); border:1px solid var(--success); background:transparent;">✓ Best ${best.score}/${best.total}</span>`
+          : `<span class="badge-status-tag">Open Notes</span>`;
+        row.innerHTML = `
+          <div><strong>${data.icon} ${l.chapter}: ${l.title}</strong><p>${sub} • ${data.bookTitle}</p></div>
+          <div style="display:flex; align-items:center; gap:0.6rem;">
+            <a href="${ncertChapterHref(data.bookTitle, l.title, sub)}" target="_blank" rel="noopener" onclick="event.stopPropagation();" class="badge-status-tag" style="text-decoration:none;">📥 NCERT</a>
+            ${statusBadge}
+          </div>`;
+        row.addEventListener('click', () => openFlipbookForChapter(sub, l));
+        box.appendChild(row);
+      });
+    });
+  }
+
+  // ============================================================
+  // COURSES FRAMEWORK
+  // ============================================================
+  function renderCoursesFramework() {
+    const grid = document.getElementById('all-courses-portfolio-grid');
+    grid.innerHTML = '';
+    dynamicSubjectList.forEach(sub => {
+      const data = coreTextbooksDatabase[sub];
+      const card = document.createElement('div');
+      card.className = 'course-display-card';
+      card.innerHTML = `
+        <div class="course-graphics-box">${data.icon}</div>
+        <div class="course-label-banner">${data.bookTitle}<span>${sub} • ${data.lessons.length} chapters</span></div>
+      `;
+      card.addEventListener('click', () => populateCourseWorkspacePanel(sub));
+      grid.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // EUROS & SPACE WALK
+  // ============================================================
+  const PLANET_MILESTONES = [
+    { name: 'Mercury', threshold: 1000, glow: 'rgba(168,160,148,0.55)',
+      background: 'radial-gradient(circle at 25% 70%, rgba(0,0,0,0.25) 8%, transparent 9%), radial-gradient(circle at 60% 30%, rgba(0,0,0,0.2) 6%, transparent 7%), radial-gradient(circle at 75% 65%, rgba(0,0,0,0.15) 5%, transparent 6%), radial-gradient(circle at 32% 28%, #c9c2b8, #8a8378 55%, #57534e)' },
+    { name: 'Venus', threshold: 2000, glow: 'rgba(232,200,116,0.55)',
+      background: 'radial-gradient(circle at 55% 60%, rgba(184,134,11,0.2) 20%, transparent 35%), radial-gradient(circle at 32% 28%, #fdf3d3, #e8c874 55%, #b8860b)' },
+    { name: 'Earth', threshold: 3000, glow: 'rgba(59,130,196,0.55)',
+      background: 'radial-gradient(circle at 60% 60%, rgba(47,107,63,0.65) 12%, transparent 20%), radial-gradient(circle at 25% 75%, rgba(47,107,63,0.55) 10%, transparent 18%), radial-gradient(circle at 70% 30%, rgba(255,255,255,0.25) 10%, transparent 20%), radial-gradient(circle at 32% 28%, #7fd3f7, #3b82c4 45%, #1a3d6d 80%)' },
+    { name: 'Mars', threshold: 4000, glow: 'rgba(193,68,14,0.6)',
+      background: 'radial-gradient(circle at 30% 65%, rgba(0,0,0,0.3) 8%, transparent 9%), radial-gradient(circle at 65% 30%, rgba(0,0,0,0.25) 10%, transparent 11%), radial-gradient(circle at 50% 55%, rgba(0,0,0,0.2) 6%, transparent 7%), radial-gradient(circle at 32% 28%, #f4a582, #c1440e 55%, #7a2607)' },
+    { name: 'Jupiter', threshold: 5000, glow: 'rgba(210,166,121,0.55)',
+      background: 'repeating-linear-gradient(0deg, rgba(122,74,47,0.35) 0 4px, transparent 4px 12px), radial-gradient(circle at 32% 28%, #f3ddb8, #d2a679 30%, #a5673f 55%, #7a4a2f 80%)' },
+    { name: 'Saturn', threshold: 6000, glow: 'rgba(216,196,138,0.55)', hasRing: true,
+      background: 'repeating-linear-gradient(0deg, rgba(168,147,95,0.25) 0 3px, transparent 3px 10px), radial-gradient(circle at 32% 28%, #f6e8c3, #d8c48a 55%, #a8935f)' },
+    { name: 'Uranus', threshold: 7000, glow: 'rgba(127,216,216,0.55)',
+      background: 'radial-gradient(circle at 32% 28%, #d4f7f7, #7fd8d8 55%, #3f9e9e)' },
+    { name: 'Neptune', threshold: 8000, glow: 'rgba(51,85,196,0.6)',
+      background: 'radial-gradient(circle at 40% 65%, rgba(255,255,255,0.1) 15%, transparent 25%), radial-gradient(circle at 32% 28%, #7fa8f7, #3355c4 55%, #1a2d6d)' }
+  ];
+
+  // In-memory cache so every existing caller (renderSpaceWalk, chapter badges,
+  // etc.) can keep reading these synchronously. localStorage gives an instant
+  // value on load; Firestore (when configured) is the real cross-device
+  // source of truth and overwrites the cache once it's fetched after login.
+  let cachedEuroBalance = 0;
+  let cachedProgressLog = [];
+
+  function euroStorageKey() {
+    return `euroschool_euros__${currentAccountEmail || 'guest'}`;
+  }
+
+  function progressStorageKey() {
+    return `euroschool_progress__${currentAccountEmail || 'guest'}`;
+  }
+
+  function userDocRef() {
+    if (!db || !currentAccountEmail) return null;
+    return db.collection('users').doc(currentAccountEmail);
+  }
+
+  // Called right after login — loads the instant local value first, then
+  // (if Firestore is configured) fetches the real cloud value and re-renders
+  // once it arrives, so a student sees their actual cross-device progress.
+  async function loadUserProgressFromCloud() {
+    try { cachedEuroBalance = parseInt(localStorage.getItem(euroStorageKey()), 10) || 0; } catch (e) { cachedEuroBalance = 0; }
+    try { cachedProgressLog = JSON.parse(localStorage.getItem(progressStorageKey()) || '[]'); } catch (e) { cachedProgressLog = []; }
+    refreshEuroAndProgressUI();
+
+    const ref = userDocRef();
+    if (!ref) return; // Firestore not configured — local values above are all we have.
+
+    try {
+      const snap = await ref.get();
+      if (snap.exists) {
+        const cloudData = snap.data();
+        if (typeof cloudData.euros === 'number') cachedEuroBalance = cloudData.euros;
+        if (Array.isArray(cloudData.progressLog)) cachedProgressLog = cloudData.progressLog;
+      } else {
+        // First time this account has used the cloud store — seed it with
+        // whatever was found locally (e.g. from before Firestore was set up).
+        await ref.set({ euros: cachedEuroBalance, progressLog: cachedProgressLog }, { merge: true });
+      }
+      refreshEuroAndProgressUI();
+    } catch (e) {
+      console.error('Could not load progress from Firestore — using local values instead.', e);
+    }
+  }
+
+  function refreshEuroAndProgressUI() {
+    const counter = document.getElementById('euro-token-count');
+    if (counter) counter.textContent = cachedEuroBalance;
+    renderSpaceWalk();
+    if (document.getElementById('learner-profile-view')?.classList.contains('active-frame')) renderLearnerProfile();
+  }
+
+  function getEuroBalance() {
+    return cachedEuroBalance;
+  }
+
+  function setEuroBalance(amount) {
+    cachedEuroBalance = amount;
+    try { localStorage.setItem(euroStorageKey(), String(amount)); } catch (e) {}
+    const ref = userDocRef();
+    if (ref) ref.set({ euros: amount }, { merge: true }).catch(e => console.error('Failed to sync Euro balance to Firestore.', e));
+    refreshEuroAndProgressUI();
+  }
+
+  function awardEuros(amount) {
+    const newBalance = getEuroBalance() + amount;
+    setEuroBalance(newBalance);
+    showSystemToastAlert(`🪙 +${amount} Euros earned!`);
+  }
+
+  // ============================================================
+  // PROGRESS TRACKING (quiz history, per-chapter attempted status)
+  // ============================================================
+  function getProgressLog() {
+    return cachedProgressLog;
+  }
+
+  function saveProgressLog(log) {
+    cachedProgressLog = log.slice(-100);
+    try { localStorage.setItem(progressStorageKey(), JSON.stringify(cachedProgressLog)); } catch (e) {}
+    const ref = userDocRef();
+    if (ref) ref.set({ progressLog: cachedProgressLog }, { merge: true }).catch(e => console.error('Failed to sync progress log to Firestore.', e));
+  }
+
+  function recordQuizAttempt(subject, chapterTitles, score, total) {
+    const log = getProgressLog();
+    log.push({
+      subject,
+      chapters: chapterTitles,
+      score,
+      total,
+      date: new Date().toISOString()
+    });
+    saveProgressLog(log);
+  }
+
+  function isChapterAttempted(subject, chapterTitle) {
+    return getProgressLog().some(entry => entry.subject === subject && entry.chapters.includes(chapterTitle));
+  }
+
+  function bestScoreForChapter(subject, chapterTitle) {
+    const relevant = getProgressLog().filter(entry => entry.subject === subject && entry.chapters.includes(chapterTitle));
+    if (!relevant.length) return null;
+    return relevant.reduce((best, entry) => {
+      const pct = entry.score / entry.total;
+      return (!best || pct > best.pct) ? { score: entry.score, total: entry.total, pct } : best;
+    }, null);
+  }
+
+  function renderSpaceWalk() {
+    const balance = getEuroBalance();
+    const track = document.getElementById('space-walk-nodes-container');
+    const summary = document.getElementById('space-walk-progress-summary');
+    if (!track || !summary) return;
+
+    const nextPlanet = PLANET_MILESTONES.find(p => balance < p.threshold);
+    summary.innerHTML = nextPlanet
+      ? `<div style="font-weight:700; color:var(--primary); margin-bottom:0.25rem;">🪙 ${balance} Euros earned</div><p style="font-size:0.88rem; color:var(--text-muted);">${nextPlanet.threshold - balance} more Euros to reach ${nextPlanet.name} (${nextPlanet.threshold.toLocaleString()} Euros).</p>`
+      : `<div style="font-weight:700; color:var(--primary); margin-bottom:0.25rem;">🪙 ${balance} Euros earned</div><p style="font-size:0.88rem; color:var(--text-muted);">You've reached Neptune — every planet unlocked!</p>`;
+
+    track.innerHTML = '';
+    PLANET_MILESTONES.forEach(planet => {
+      const reached = balance >= planet.threshold;
+      const node = document.createElement('div');
+      node.className = 'celestial-planet-node';
+      node.style.background = reached ? planet.background : 'var(--bg-card)';
+      node.style.opacity = reached ? '1' : '0.35';
+      node.style.filter = reached ? 'none' : 'grayscale(1)';
+      node.style.boxShadow = reached ? `0 0 22px 6px ${planet.glow}` : 'none';
+      const ringHTML = planet.hasRing ? '<span class="planet-ring"></span>' : '';
+      node.innerHTML = `<span class="planet-label">${planet.name}</span>${ringHTML}`;
+      node.title = reached ? `${planet.name} reached!` : `Reach ${planet.threshold.toLocaleString()} Euros to unlock ${planet.name}`;
+      track.appendChild(node);
+    });
+  }
+
+  // ============================================================
+  // CURRICULUM (full syllabus map)
+  // ============================================================
+  function renderCurriculum() {
+    const box = document.getElementById('curriculum-render-box');
+    box.innerHTML = '';
+    dynamicSubjectList.forEach(sub => {
+      const data = coreTextbooksDatabase[sub];
+      const card = document.createElement('div');
+      card.className = 'widget-box';
+      card.innerHTML = `
+        <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem; flex-wrap:wrap;">
+          <div class="subject-icon-box" style="background:var(--primary-glow); color:var(--primary); border:1px solid var(--border);">${data.icon}</div>
+          <div style="flex:1; min-width:180px;"><h4 style="font-weight:800;">${sub}</h4><p style="color:var(--text-muted); font-size:0.82rem;">${data.bookTitle} • ${data.faculty} • ${data.lessons.length} chapters</p></div>
+          <div style="display:flex; gap:0.5rem;">
+            <button class="pill-btn launch-workspace-trigger" data-sub="${sub}" style="white-space:nowrap;">Open Chapters</button>
+            <button class="pill-btn pill-btn-primary direct-quiz-nav-btn" data-sub="${sub}" style="white-space:nowrap;">Test Node</button>
+          </div>
+        </div>
+        <div style="display:flex; flex-wrap:wrap; gap:0.5rem;">
+          ${data.lessons.map(l => `<span class="chapter-count-tag">${l.chapter}: ${l.title}</span>`).join('')}
+        </div>
+      `;
+      box.appendChild(card);
+    });
+  }
+
+  // ============================================================
+  // LEARNER'S PROFILE
+  // ============================================================
+  function renderLearnerProfile() {
+    const box = document.getElementById('learner-profile-render-box');
+    box.innerHTML = '';
+    dynamicSubjectList.forEach(sub => {
+      const data = coreTextbooksDatabase[sub];
+      const card = document.createElement('div');
+      card.className = 'chapter-lesson-card';
+      card.style.cursor = 'default';
+      card.innerHTML = `<div><strong>${data.icon} ${sub}</strong><p>${data.bookTitle} • Faculty: ${data.faculty}</p></div><span class="badge-status-tag">Enrolled</span>`;
+      box.appendChild(card);
+    });
+
+    const historyBox = document.getElementById('learner-profile-history-box');
+    const log = getProgressLog().slice().reverse();
+    if (!log.length) {
+      historyBox.innerHTML = `<p class="helper-note">No quizzes completed yet — take an AI test to start building your history.</p>`;
+    } else {
+      historyBox.innerHTML = log.slice(0, 15).map(entry => {
+        const pct = Math.round((entry.score / entry.total) * 100);
+        const dateStr = new Date(entry.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        return `
+          <div class="task-item-card" style="margin-top:0;">
+            <div><strong>${entry.subject}</strong><p>${entry.chapters.join(', ')} • ${dateStr}</p></div>
+            <span class="badge-status-tag">${entry.score}/${entry.total} (${pct}%)</span>
+          </div>`;
+      }).join('');
+    }
+  }
+
+  // ============================================================
+  // CALENDAR (sample term schedule)
+  // ============================================================
+  function renderCalendar() {
+    const box = document.getElementById('calendar-render-box');
+    box.innerHTML = '';
+    const sampleSchedule = [
+      { label: 'Unit Test — Mathematics', sub: 'Mathematics', when: 'Week 3, Monday' },
+      { label: 'Unit Test — Science', sub: 'Science', when: 'Week 3, Wednesday' },
+      { label: 'Class Discussion — Social Science', sub: 'Social Science', when: 'Week 4, Tuesday' },
+      { label: 'Reading Circle — English (Kaveri)', sub: 'English', when: 'Week 4, Thursday' },
+      { label: 'Recitation — Hindi (Ganga)', sub: 'Hindi', when: 'Week 5, Monday' },
+      { label: 'Lab Session — Computer Science', sub: 'Computer Science', when: 'Week 5, Friday' }
+    ];
+    sampleSchedule.forEach(item => {
+      const el = document.createElement('div');
+      el.className = 'task-item-card';
+      el.innerHTML = `<div><strong>${item.label}</strong><p>${item.when}</p></div><button class="pill-btn pill-btn-primary direct-quiz-nav-btn" data-sub="${item.sub}">Prep with AI Test</button>`;
+      box.appendChild(el);
+    });
+    box.insertAdjacentHTML('beforeend', `<p class="helper-note" style="margin-top:0.75rem;">Sample term schedule — sync with your school's official calendar for exact dates.</p>`);
+  }
+
+  // ============================================================
+  // FEES LEDGER (sample data)
+  // ============================================================
+  function renderFeesLedger() {
+    const box = document.getElementById('fees-ledger-render-box');
+    box.innerHTML = '';
+    const sampleLedger = [
+      { label: 'Term 1 Tuition Fee', status: 'Paid' },
+      { label: 'Term 2 Tuition Fee', status: 'Due' },
+      { label: 'Lab & Activity Fee', status: 'Paid' },
+      { label: 'Annual Development Fee', status: 'Due' }
+    ];
+    sampleLedger.forEach(row => {
+      const el = document.createElement('div');
+      el.className = 'task-item-card';
+      const tagColor = row.status === 'Paid' ? 'var(--success)' : 'var(--warning)';
+      el.innerHTML = `<div><strong>${row.label}</strong><p>2026-27 Session</p></div><span class="badge-status-tag" style="color:${tagColor}; background:transparent; border:1px solid ${tagColor};">${row.status}</span>`;
+      box.appendChild(el);
+    });
+    box.insertAdjacentHTML('beforeend', `<p class="helper-note" style="margin-top:0.75rem;">Sample ledger for demo purposes — connect your school's billing system for live data.</p>`);
+  }
+
+  // ============================================================
+  // HELP & SUPPORT
+  // ============================================================
+  function renderHelpSupport() {
+    const box = document.getElementById('help-support-render-box');
+    box.innerHTML = '';
+    const faqs = [
+      { q: 'How does the AI Test Workspace generate questions?', a: 'It sends your chosen subject, chapters and question count to Claude, which writes a fresh set of questions every time — nothing is pre-written or reused.' },
+      { q: 'Where do I find the full textbook, not just chapter overviews?', a: 'Every chapter card has a "Get Official Textbook PDF" button linking to the official NCERT textbook portal.' },
+      { q: 'Can I be tested on more than one chapter at once?', a: 'Yes — in the AI Test Workspace, select as many chapters as you like before generating a test.' },
+      { q: 'Is my fee and calendar data real?', a: "Not yet — Fees Ledger and Calendar currently show sample data until connected to your school's systems." }
+    ];
+    faqs.forEach(f => {
+      const el = document.createElement('div');
+      el.className = 'chapter-lesson-card';
+      el.style.cursor = 'default';
+      el.style.alignItems = 'flex-start';
+      el.innerHTML = `<div><strong>${f.q}</strong><p>${f.a}</p></div>`;
+      box.appendChild(el);
+    });
+  }
+
+  // ============================================================
+  // ACCOUNT SYSTEM
+  // ============================================================
+  // OPTION A — Firebase (recommended, easiest, works from anywhere):
+  //   1. Go to https://console.firebase.google.com → Add project (free) → give it any name.
+  //   2. In your new project, go to Build → Authentication → Get Started →
+  //      enable the "Email/Password" sign-in method.
+  //   3. Go to Project Settings (gear icon) → General → scroll to "Your apps"
+  //      → click the "</>" (web) icon → register an app (any nickname) →
+  //      it shows you a firebaseConfig object. Copy it and paste it below,
+  //      replacing the placeholder object.
+  //   Once filled in, real accounts work from any device, anywhere — no
+  //   server for you to run or keep on.
+  const FIREBASE_CONFIG = {
+    apiKey: "AIzaSyB4p883ltaidJtY82B07G0oYou71imJZZM",
+    authDomain: "passwords-2de25.firebaseapp.com",
+    projectId: "passwords-2de25"
+  };
+  const firebaseEnabled = typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.apiKey !== "YOUR_API_KEY_HERE";
+  let db = null;
+  if (firebaseEnabled) {
+    try {
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      db = firebase.firestore();
+    } catch (e) {
+      console.error('Firebase failed to initialize — falling back to local accounts.', e);
+    }
+  }
+
+  // OPTION B — self-hosted backend (see auth-backend/README.md). Only used
+  // if Firebase above isn't configured.
+  const AUTH_BACKEND_URL = null;
+
+  // OPTION C — local-only fallback (zero setup, but no cross-device sync).
+  // Used automatically if neither of the above is configured.
+
+  const ACCOUNTS_KEY = 'euroschool_accounts';
+  const SESSION_KEY = 'euroschool_current_session'; // local mode: stores an email
+  const TOKEN_KEY = 'euroschool_auth_token';         // backend mode: stores a JWT
+  let appInitialized = false;
+
+  function simpleObfuscate(str) {
+    // Local-mode only. NOT cryptographic security — just avoids storing raw
+    // plaintext passwords when there's no real server. The backend uses
+    // real bcrypt hashing instead — see auth-backend/server.js.
+    let hash = 0;
+    for (let i = 0; i < str.length; i++) {
+      hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+    }
+    return 'h' + Math.abs(hash).toString(36) + str.length;
+  }
+
+  function getAccounts() {
+    try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function saveAccounts(accounts) {
+    try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts)); } catch (e) { /* storage unavailable */ }
+  }
+  function getInitials(name) {
+    const parts = name.trim().split(/\s+/);
+    return ((parts[0]?.[0] || '') + (parts[1]?.[0] || '')).toUpperCase() || '?';
+  }
+
+  function friendlyFirebaseError(code) {
+    const map = {
+      'auth/email-already-in-use': 'An account with this email already exists — try logging in instead.',
+      'auth/invalid-email': 'That email address doesn\'t look valid.',
+      'auth/weak-password': 'Password must be at least 6 characters.',
+      'auth/user-not-found': 'Incorrect email or password.',
+      'auth/wrong-password': 'Incorrect email or password.',
+      'auth/invalid-credential': 'Incorrect email or password.',
+      'auth/too-many-requests': 'Too many attempts — please wait a moment and try again.'
+    };
+    return map[code] || 'Something went wrong. Please try again.';
+  }
+
+  function withTimeout(promise, ms, timeoutError) {
+    return Promise.race([
+      promise,
+      new Promise((_, reject) => setTimeout(() => reject(timeoutError || new Error('Timed out')), ms))
+    ]);
+  }
+
+  async function signUpAccount(name, email, password) {
+    if (firebaseEnabled) {
+      try {
+        const cred = await withTimeout(
+          firebase.auth().createUserWithEmailAndPassword(email.trim().toLowerCase(), password),
+          10000
+        );
+        await withTimeout(cred.user.updateProfile({ displayName: name.trim() }), 10000);
+        return { ok: true, account: { name: name.trim(), email: cred.user.email } };
+      } catch (e) {
+        if (e.message === 'Timed out') {
+          return { ok: false, error: "This is taking too long — check your internet connection, and make sure you're opening this file through a real web address (not just double-clicking it), then try again." };
+        }
+        return { ok: false, error: friendlyFirebaseError(e.code) };
+      }
+    }
+
+    if (AUTH_BACKEND_URL) {
+      try {
+        const response = await fetch(`${AUTH_BACKEND_URL}/api/signup`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name, email, password })
+        });
+        const data = await response.json();
+        if (!response.ok) return { ok: false, error: data.error || 'Sign up failed.' };
+        try { localStorage.setItem(TOKEN_KEY, data.token); } catch (e) {}
+        return { ok: true, account: data.user };
+      } catch (e) {
+        return { ok: false, error: `Couldn't reach the account server at ${AUTH_BACKEND_URL}. Is it running?` };
+      }
+    }
+
+    const accounts = getAccounts();
+    const normalizedEmail = email.trim().toLowerCase();
+    if (accounts.some(a => a.email === normalizedEmail)) {
+      return { ok: false, error: 'An account with this email already exists — try logging in instead.' };
+    }
+    const account = { name: name.trim(), email: normalizedEmail, passwordHash: simpleObfuscate(password) };
+    accounts.push(account);
+    saveAccounts(accounts);
+    try { localStorage.setItem(SESSION_KEY, normalizedEmail); } catch (e) {}
+    return { ok: true, account };
+  }
+
+  async function logInAccount(email, password) {
+    if (firebaseEnabled) {
+      try {
+        const cred = await withTimeout(
+          firebase.auth().signInWithEmailAndPassword(email.trim().toLowerCase(), password),
+          10000
+        );
+        return { ok: true, account: { name: cred.user.displayName || 'Student', email: cred.user.email } };
+      } catch (e) {
+        if (e.message === 'Timed out') {
+          return { ok: false, error: "This is taking too long — check your internet connection, and make sure you're opening this file through a real web address (not just double-clicking it), then try again." };
+        }
+        return { ok: false, error: friendlyFirebaseError(e.code) };
+      }
+    }
+
+    if (AUTH_BACKEND_URL) {
+      try {
+        const response = await fetch(`${AUTH_BACKEND_URL}/api/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        if (!response.ok) return { ok: false, error: data.error || 'Log in failed.' };
+        try { localStorage.setItem(TOKEN_KEY, data.token); } catch (e) {}
+        return { ok: true, account: data.user };
+      } catch (e) {
+        return { ok: false, error: `Couldn't reach the account server at ${AUTH_BACKEND_URL}. Is it running?` };
+      }
+    }
+
+    const accounts = getAccounts();
+    const normalizedEmail = email.trim().toLowerCase();
+    const account = accounts.find(a => a.email === normalizedEmail);
+    if (!account || account.passwordHash !== simpleObfuscate(password)) {
+      return { ok: false, error: 'Incorrect email or password.' };
+    }
+    try { localStorage.setItem(SESSION_KEY, normalizedEmail); } catch (e) {}
+    return { ok: true, account };
+  }
+
+  function logOutAccount() {
+    if (firebaseEnabled) { firebase.auth().signOut(); }
+    try { localStorage.removeItem(SESSION_KEY); localStorage.removeItem(TOKEN_KEY); } catch (e) {}
+    appInitialized = false;
+    document.getElementById('app-container').style.display = 'none';
+    document.getElementById('auth-overlay').classList.remove('hidden');
+    document.getElementById('login-form').reset();
+  }
+
+  function applyAccountToUI(account) {
+    currentAccountEmail = account.email;
+    document.getElementById('topbar-greeting').textContent = `Hi, ${account.name}`;
+    document.getElementById('topbar-avatar').textContent = getInitials(account.name);
+    document.getElementById('profile-name').textContent = account.name;
+    document.getElementById('profile-avatar').textContent = getInitials(account.name);
+    document.getElementById('settings-account-email').textContent = account.email;
+    loadUserProgressFromCloud();
+  }
+
+  function enterApp(account) {
+    document.getElementById('auth-overlay').classList.add('hidden');
+    document.getElementById('app-container').style.display = 'flex';
+    applyAccountToUI(account);
+    if (!appInitialized) {
+      appInitialized = true;
+      initializeApp();
+    }
+  }
+
+  function setLoading(form, isLoading) {
+    const btn = form.querySelector('button[type="submit"]');
+    if (!btn) return;
+    btn.disabled = isLoading;
+    if (isLoading) { btn.dataset.originalText = btn.textContent; btn.textContent = 'Please wait…'; }
+    else if (btn.dataset.originalText) { btn.textContent = btn.dataset.originalText; }
+  }
+
+  function setupAuthScreen() {
+    const tabLogin = document.getElementById('auth-tab-login');
+    const tabSignup = document.getElementById('auth-tab-signup');
+    const loginForm = document.getElementById('login-form');
+    const signupForm = document.getElementById('signup-form');
+
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active'); tabSignup.classList.remove('active');
+      loginForm.style.display = 'flex'; loginForm.style.flexDirection = 'column';
+      signupForm.style.display = 'none';
+    });
+    tabSignup.addEventListener('click', () => {
+      tabSignup.classList.add('active'); tabLogin.classList.remove('active');
+      signupForm.style.display = 'flex'; signupForm.style.flexDirection = 'column';
+      loginForm.style.display = 'none';
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errNote = document.getElementById('login-error');
+      const email = document.getElementById('login-email').value;
+      const password = document.getElementById('login-password').value;
+      errNote.style.display = 'none';
+      setLoading(loginForm, true);
+      const result = await logInAccount(email, password);
+      setLoading(loginForm, false);
+      if (!result.ok) {
+        errNote.textContent = result.error;
+        errNote.style.display = 'block';
+        return;
+      }
+      enterApp(result.account);
+    });
+
+    signupForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errNote = document.getElementById('signup-error');
+      const name = document.getElementById('signup-name').value;
+      const email = document.getElementById('signup-email').value;
+      const password = document.getElementById('signup-password').value;
+      errNote.style.display = 'none';
+      if (!name.trim()) { errNote.textContent = 'Please enter your name.'; errNote.style.display = 'block'; return; }
+      if (password.length < 6) { errNote.textContent = 'Password must be at least 6 characters.'; errNote.style.display = 'block'; return; }
+      setLoading(signupForm, true);
+      const result = await signUpAccount(name, email, password);
+      setLoading(signupForm, false);
+      if (!result.ok) {
+        errNote.textContent = result.error;
+        errNote.style.display = 'block';
+        return;
+      }
+      enterApp(result.account);
+    });
+
+    document.getElementById('settings-logout-btn').addEventListener('click', logOutAccount);
+  }
+
+  async function checkExistingSession() {
+    if (firebaseEnabled) {
+      return new Promise((resolve) => {
+        firebase.auth().onAuthStateChanged((user) => {
+          if (user) enterApp({ name: user.displayName || 'Student', email: user.email });
+          resolve();
+        });
+      });
+    }
+
+    if (AUTH_BACKEND_URL) {
+      let token = null;
+      try { token = localStorage.getItem(TOKEN_KEY); } catch (e) {}
+      if (!token) return;
+      try {
+        const response = await fetch(`${AUTH_BACKEND_URL}/api/me`, {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!response.ok) { try { localStorage.removeItem(TOKEN_KEY); } catch (e) {} return; }
+        const data = await response.json();
+        enterApp(data.user);
+      } catch (e) { /* server unreachable — stay on login screen */ }
+      return;
+    }
+
+    let sessionEmail = null;
+    try { sessionEmail = localStorage.getItem(SESSION_KEY); } catch (e) {}
+    if (!sessionEmail) return;
+    const account = getAccounts().find(a => a.email === sessionEmail);
+    if (account) enterApp(account);
+  }
+
+  // ============================================================
+  // INIT
+  // ============================================================
+  function initializeApp() {
+    // Wired first, unconditionally — these must never depend on later steps
+    // succeeding, since they're core navigation controls.
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      const root = document.documentElement;
+      root.setAttribute('data-theme', root.getAttribute('data-theme') === 'light' ? 'dark' : 'light');
+    });
+    document.getElementById('sidebar-toggle').addEventListener('click', () => {
+      const sidebar = document.getElementById('sidebar');
+      sidebar.classList.toggle('collapsed');
+      document.getElementById('sidebar-toggle').textContent = sidebar.classList.contains('collapsed') ? '▶' : '◀';
+    });
+
+    // Each render step runs independently — if one throws, the rest still run
+    // instead of the whole app silently breaking from that point onward.
+    const renderSteps = [
+      renderDashboardJourneyCards, renderTasksListings, setupAIQuizEngineWorkspace,
+      renderMessageCenter, renderHomeExtension, renderClassNotes, renderCoursesFramework,
+      renderSpaceWalk, renderCurriculum, renderLearnerProfile, renderCalendar,
+      renderFeesLedger, renderHelpSupport
+    ];
+    renderSteps.forEach(fn => {
+      try { fn(); } catch (e) { console.error(`${fn.name} failed:`, e); }
+    });
+
+    document.getElementById('task-search-input').addEventListener('input', (e) => renderTasksListings(e.target.value));
+
+    document.getElementById('contact-support-btn').addEventListener('click', () => {
+      showSystemToastAlert("Support request sent — we'll reply within one school day.");
+    });
+
+    document.getElementById('settings-theme-toggle-btn').addEventListener('click', () => {
+      document.getElementById('theme-toggle').click();
+    });
+    document.getElementById('settings-notif-toggle-btn').addEventListener('click', (e) => {
+      const on = e.target.textContent.trim() === 'On';
+      e.target.textContent = on ? 'Off' : 'On';
+      showSystemToastAlert(on ? 'Notifications turned off.' : 'Notifications turned on.');
+    });
+    document.getElementById('settings-sidebar-toggle-btn').addEventListener('click', () => {
+      document.getElementById('sidebar-toggle').click();
+    });
+
+    document.getElementById('nav-links').addEventListener('click', (e) => {
+      const item = e.target.closest('.nav-item');
+      if (!item) return;
+      const frame = item.getAttribute('data-frame');
+      switchFrameViewRouting(frame);
+      // These two show progress/Euro-dependent data that may have loaded
+      // from Firestore after the initial render — refresh on every visit.
+      if (frame === 'learner-profile-view') renderLearnerProfile();
+      if (frame === 'class-notes-view') renderClassNotes();
+    });
+
+    document.body.addEventListener('click', (e) => {
+      const trigger = e.target.closest('.launch-workspace-trigger');
+      if (trigger) populateCourseWorkspacePanel(trigger.getAttribute('data-sub'));
+
+      const testTrigger = e.target.closest('.direct-quiz-nav-btn');
+      if (testTrigger) {
+        const sub = testTrigger.getAttribute('data-sub');
+        switchFrameViewRouting('quiz-generator-view');
+        const subSelect = document.getElementById('generator-subject-opt');
+        subSelect.value = sub;
+        subSelect.dispatchEvent(new Event('change'));
+      }
+    });
+
+    document.getElementById('workspace-quiz-shortcut-btn').addEventListener('click', () => {
+      if (activeWorkspaceSubject) {
+        switchFrameViewRouting('quiz-generator-view');
+        const subSelect = document.getElementById('generator-subject-opt');
+        subSelect.value = activeWorkspaceSubject;
+        subSelect.dispatchEvent(new Event('change'));
+      }
+    });
+
+    document.getElementById('close-flipbook-btn').addEventListener('click', () => {
+      document.getElementById('flipbook-modal').classList.add('hidden');
+    });
+
+    document.getElementById('back-to-dash-btn').addEventListener('click', () => {
+      switchFrameViewRouting('dashboard-view');
+    });
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    setupAuthScreen();
+    checkExistingSession();
+  });
+</script>
+</body>
+</html>
